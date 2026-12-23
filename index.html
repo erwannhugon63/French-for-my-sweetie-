@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Atelier Français — Interactive French Learning</title>
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #181a21;
+      --surface-2: #21242e;
+      --border: #2c303e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-h: 68px;
+      --header-h: 60px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--header-h);
+      background: rgba(15, 16, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      z-index: 100;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #818cf8);
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 0.9rem; color: #fff;
+      box-shadow: 0 4px 12px rgba(79,70,229,0.35);
+    }
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .stat-pill.streak { color: var(--amber); background: var(--amber-soft); border-color: rgba(245,158,11,0.3); }
+    .stat-pill.xp { color: #a5b4fc; background: var(--accent-soft); border-color: rgba(99,102,241,0.35); }
+
+    /* Main Container */
+    main {
+      padding: calc(var(--header-h) + 18px) 16px calc(var(--nav-h) + 28px);
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Typography & Badges */
+    .cefr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 8px; }
+    h2 { font-size: 1.22rem; font-weight: 700; margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+    h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 8px; }
+    p { color: #d1d5db; font-size: 0.96rem; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card.highlight {
+      border-color: rgba(99, 102, 241, 0.45);
+      background: linear-gradient(180deg, rgba(99,102,241,0.08), var(--surface));
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-green { background: var(--green); color: #052e16; width: 100%; padding: 14px; font-size: 1rem; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 6px 10px; }
+    .btn-audio {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #a5b4fc;
+      display: grid; place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-size: 1.05rem;
+    }
+    .btn-audio:active { transform: scale(0.93); background: var(--accent); color: #fff; }
+
+    /* Grammar Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--surface-2); }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(99,102,241,0.14); color: #c7d2fe; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    td strong { color: #fff; }
+
+    /* Callout Notes */
+    .note-box {
+      background: var(--amber-soft);
+      border-left: 4px solid var(--amber);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      color: #fef3c7;
+    }
+    .note-box.cultural {
+      background: rgba(16, 185, 129, 0.12);
+      border-left-color: var(--green);
+      color: #d1fae5;
+    }
+    .note-box.tip {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      color: #e0e7ff;
+    }
+
+    /* Phrase / Vocab Rows */
+    .phrase-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .phrase-fr { font-weight: 700; font-size: 1rem; color: #fff; }
+    .phrase-en { font-size: 0.88rem; color: var(--muted); margin-top: 2px; }
+    .phrase-note { font-size: 0.8rem; color: #a5b4fc; margin-top: 4px; }
+
+    /* Dialogue Bubbles */
+    .dialogue-box { display: flex; flex-direction: column; gap: 10px; }
+    .bubble {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      max-width: 92%;
+    }
+    .bubble.right { align-self: flex-end; border-color: rgba(99,102,241,0.4); background: rgba(99,102,241,0.1); }
+    .bubble-speaker { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #a5b4fc; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bubble-fr { font-weight: 600; color: #fff; font-size: 0.98rem; }
+    .bubble-en { font-size: 0.86rem; color: var(--muted); margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--border); }
+    .hide-en .bubble-en { display: none; }
+
+    /* Exercises / Knowledge Check */
+    .quiz-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+    .quiz-q { font-weight: 700; font-size: 0.97rem; margin-bottom: 12px; color: #fff; }
+    .mcq-options { display: flex; flex-direction: column; gap: 8px; }
+    .mcq-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .mcq-btn:hover { border-color: var(--accent); }
+    .mcq-btn.correct { background: var(--green-soft); border-color: var(--green); color: #a7f3d0; font-weight: 700; }
+    .mcq-btn.wrong { background: var(--red-soft); border-color: var(--red); color: #fecaca; }
+
+    .input-row { display: flex; gap: 8px; margin-top: 6px; }
+    .text-input {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .word-chip {
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .word-chip:active { background: var(--accent); }
+
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); color: #a7f3d0; border: 1px solid rgba(16,185,129,0.4); }
+    .feedback.no { background: var(--red-soft); color: #fecaca; border: 1px solid rgba(239,68,68,0.4); }
+
+    /* Speaking Box */
+    .speak-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .speak-result { font-size: 0.88rem; margin-top: 8px; color: #a5b4fc; }
+
+    /* Lesson List Cards */
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.1s ease;
+    }
+    .lesson-item:hover { border-color: var(--accent); }
+    .lesson-item.done { border-color: rgba(16,185,129,0.45); }
+    .lesson-num {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      display: grid; place-items: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .lesson-item.done .lesson-num { background: var(--green-soft); color: var(--green); }
+
+    /* Flashcards */
+    .flashcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 24px;
+      text-align: center;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin: 16px 0;
+    }
+    .flashcard .fc-front { font-size: 1.55rem; font-weight: 800; color: #fff; }
+    .flashcard .fc-back { font-size: 1.15rem; color: #a5b4fc; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); width: 100%; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: rgba(15, 16, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.2rem; }
+    .nav-btn.active { color: #818cf8; }
+
+    /* Filter pills */
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .hidden { display: none !important; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .section-divider { height: 1px; background: var(--border); margin: 22px 0; }
+    .search-box { width: 100%; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">AF</div>
+      <span>Atelier Français</span>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill streak" title="Daily streak">🔥 <span id="streak-count">1</span></div>
+      <div class="stat-pill xp" title="Total XP">⚡ <span id="xp-count">0</span></div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-root"></main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><span class="ico">🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-tab="lessons"><span class="ico">📖</span><span>Lessons</span></button>
+    <button class="nav-btn" data-tab="vocab"><span class="ico">📚</span><span>Vocab</span></button>
+    <button class="nav-btn" data-tab="review"><span class="ico">🔁</span><span>Review</span></button>
+    <button class="nav-btn" data-tab="listening"><span class="ico">🎧</span><span>Listening</span></button>
+    <button class="nav-btn" data-tab="more"><span class="ico">☰</span><span>More</span></button>
+  </nav>
+
+<script>
+/* =========================
+   CURRICULUM DATA (LONG-FORM)
+   ========================= */
+const LESSONS = [
+  {
+    id: "u1-l1",
+    unit: "Unit 1 • Foundations",
+    cefr: "A1",
+    title: "Greetings, Être & Avoir",
+    xp: 60,
+    estTime: "18 min",
+    overview: "Master the two absolute pillars of the French language—être (to be) and avoir (to have)—along with formal vs. informal greetings, polite introductions, age, nationality, and essential everyday expressions where French uses avoir instead of to be.",
+    grammarSections: [
+      {
+        heading: "1. Why Être & Avoir Are Everything",
+        body: "Almost every sentence in French leans on être (to be) or avoir (to have). Beyond describing identity and possession, both verbs are used later as auxiliary verbs to build the past tense (passé composé). Learning their full present-tense conjugation by heart right now will save you hours at A2 and B1.",
+        table: {
+          headers: ["Pronoun", "Être (to be)", "Avoir (to have)", "Pronunciation Note"],
+          rows: [
+            ["je / j'", "<strong>suis</strong> (I am)", "<strong>ai</strong> (I have)", "j'ai rhymes with 'say' (no 'juh')"],
+            ["tu", "<strong>es</strong> (you are, inf.)", "<strong>as</strong> (you have)", "silent 's' on both"],
+            ["il / elle / on", "<strong>est</strong> (he/she/one is)", "<strong>a</strong> (he/she/one has)", "est sounds like 'eh', a like 'ah'"],
+            ["nous", "<strong>sommes</strong> (we are)", "<strong>avons</strong> (we have)", "liaison: nous_avons"],
+            ["vous", "<strong>êtes</strong> (you are, form./pl.)", "<strong>avez</strong> (you have)", "liaison: vous_êtes, vous_avez"],
+            ["ils / elles", "<strong>sont</strong> (they are)", "<strong>ont</strong> (they have)", "don't confuse sont (s) and ont (z)"]
+          ]
+        }
+      },
+      {
+        heading: "2. Tu vs. Vous & Polite Register",
+        body: "French distinguishes clearly between tu (singular informal) and vous (formal singular OR plural for two or more people). Use tu with friends, family, children, and peers your age in casual settings. Use vous with strangers, shopkeepers, doctors, elders, professors, and colleagues you don't know well. When in doubt, start with vous—a French speaker will warmly tell you « On peut se tutoyer ! » (We can use tu!) when it's time to switch.",
+        note: { type: "tip", text: "Trap to avoid: In English you say 'I am 28 years old', 'I am hungry', and 'I am cold'. In French you ALWAYS use AVOIR: J'ai 28 ans, J'ai faim, J'ai froid. Saying « Je suis 28 ans » is one of the most common beginner mistakes." }
+      },
+      {
+        heading: "3. Gender Agreement with Adjectives",
+        body: "When you use être with a nationality or adjective, it must match the gender of the subject. Usually you add an -e for the feminine form (which often makes the final consonant audible): Il est français (silent s) → Elle est française (audible z). For plural subjects, add -s: Nous sommes prêts (we are ready, masc./mixed) / Nous sommes prêtes (all fem.)."
+      }
+    ],
+    phrases: [
+      { fr: "Bonjour, je m'appelle Camille.", en: "Hello, my name is Camille.", note: "Polite daytime greeting (until ~6 PM)." },
+      { fr: "Bonsoir, comment allez-vous ?", en: "Good evening, how are you? (formal)", note: "Use after ~6 PM or in formal places." },
+      { fr: "Salut ! Ça va bien, et toi ?", en: "Hi! I'm doing well, and you? (informal)", note: "Only for friends, family, or peers." },
+      { fr: "Je suis ravi(e) de faire votre connaissance.", en: "I am delighted to meet you. (formal)", note: "Elevates beyond simple 'Enchanté'." },
+      { fr: "Enchanté(e) !", en: "Nice to meet you!", note: "Works in almost any situation." },
+      { fr: "J'ai vingt-huit ans.", en: "I am twenty-eight years old.", note: "Literally: I have 28 years." },
+      { fr: "Je suis anglais(e) et j'habite à Londres.", en: "I am English and I live in London.", note: "Nationalities aren't capitalized in French." },
+      { fr: "J'ai faim et j'ai soif.", en: "I am hungry and I am thirsty.", note: "Avoir expression (not être)." },
+      { fr: "J'ai froid, mais elle a chaud.", en: "I am cold, but she is warm/hot.", note: "Common weather/comfort idioms." },
+      { fr: "On a le temps aujourd'hui.", en: "We have time today.", note: "'On' is used constantly for 'we' in spoken French." },
+      { fr: "Vous êtes d'où ?", en: "Where are you from? (formal)", note: "Informal: Tu es d'où ?" },
+      { fr: "Excusez-moi, je suis un peu en retard.", en: "Excuse me, I am a little late.", note: "Essential polite phrase." }
+    ],
+    dialogue: {
+      title: "First Meeting at a Parisian Café",
+      lines: [
+        { speaker: "Claire", side: "left", fr: "Bonjour ! Est-ce que cette place est libre ?", en: "Hello! Is this seat free?" },
+        { speaker: "Maya", side: "right", fr: "Oui, bien sûr ! Je vous en prie.", en: "Yes, of course! Please go ahead." },
+        { speaker: "Claire", side: "left", fr: "Merci beaucoup. Je m'appelle Claire. Et vous ?", en: "Thank you very much. My name is Claire. And you?" },
+        { speaker: "Maya", side: "right", fr: "Enchantée, Claire ! Moi, c'est Maya. Vous êtes de Paris ?", en: "Nice to meet you, Claire! I'm Maya. Are you from Paris?" },
+        { speaker: "Claire", side: "left", fr: "Non, je suis lyonnaise, mais j'ai un nouveau travail ici. Et vous, vous êtes française ?", en: "No, I'm from Lyon, but I have a new job here. And you, are you French?" },
+        { speaker: "Maya", side: "right", fr: "Je suis anglaise, mais j'habite ici depuis six mois. J'ai encore beaucoup à apprendre !", en: "I'm English, but I've lived here for six months. I still have a lot to learn!" },
+        { speaker: "Claire", side: "left", fr: "Vous parlez déjà très bien ! On peut se tutoyer si tu veux.", en: "You already speak very well! We can use 'tu' if you want." },
+        { speaker: "Maya", side: "right", fr: "Avec plaisir ! Merci, c'est très gentil.", en: "With pleasure! Thank you, that's very kind." }
+      ],
+      culturalNote: "In France, ALWAYS say 'Bonjour' (or 'Bonsoir') before asking any question to a stranger, entering a small shop, or speaking to a waiter. Skipping 'Bonjour' is considered abrupt even if you say 'Merci' later."
+    },
+    speaking: [
+      { fr: "Vous êtes très gentil.", tip: "Make the Z-liaison between 'vous' and 'êtes': voo-zet." },
+      { fr: "Nous avons vingt-cinq ans.", tip: "Link 'nous' + 'avons' (noo-za-von) and 'ans' with a soft nasal ending." },
+      { fr: "Enchantée, je suis prête.", tip: "Sound the 't' in 'prête' clearly because of the feminine '-e'." }
+    ],
+    exercises: [
+      { type: "mcq", q: "1. How do you say \"I am 28 years old\" in French?", options: ["Je suis 28 ans.", "J'ai 28 ans.", "J'ai 28 années.", "Je fais 28 ans."], answer: 1, explain: "Age always uses AVOIR in French: J'ai 28 ans." },
+      { type: "fill", q: "2. Complete: Nous _____ très contents d'être ici.", answer: ["sommes"], explain: "With 'nous', être conjugates to 'sommes'." },
+      { type: "order", q: "3. Order the words: \"Nice to meet you, I am ready.\"", words: ["prêt.", "je", "suis", "Enchanté,"], answer: "Enchanté, je suis prêt.", explain: "Correct order: Enchanté, je suis prêt." },
+      { type: "mcq", q: "4. Which pronoun is used when speaking politely to a stranger?", options: ["tu", "il", "vous", "on"], answer: 2, explain: "'Vous' is the polite/formal singular (and also plural)." },
+      { type: "fill", q: "5. Complete with avoir: Elle _____ faim et soif.", answer: ["a"], explain: "Third-person singular (il/elle/on) of avoir is 'a' (no accent)." },
+      { type: "mcq", q: "6. What does \"On peut se tutoyer\" mean?", options: ["We can leave now.", "We can use 'tu' with each other.", "You are very polite.", "Let's speak English."], answer: 1, explain: "'Tutoyer' means addressing someone with the informal 'tu'." },
+      { type: "fill", q: "7. Complete with être: Ils _____ français.", answer: ["sont"], explain: "'Ils/elles sont' means 'they are'. Do not confuse with 'ont' (they have)." },
+      { type: "mcq", q: "8. Before asking a shopkeeper a question in France, you should first say:", options: ["S'il vous plaît", "Bonjour", "Au revoir", "Enchanté"], answer: 1, explain: "'Bonjour' is the mandatory social opener before any request in France." }
+    ]
+  },
+  {
+    id: "u2-l1",
+    unit: "Unit 2 • Daily Life",
+    cefr: "A1–A2",
+    title: "Present Tense (-ER Verbs) & Daily Routines",
+    xp: 70,
+    estTime: "20 min",
+    overview: "Unlock over 80% of all French verbs by mastering regular -ER verbs in the present tense, reflexive verbs for daily routines (se réveiller, se lever), and how to express time and frequency naturally.",
+    grammarSections: [
+      {
+        heading: "1. The Regular -ER Verb Pattern",
+        body: "Most French verbs end in -ER (parler, travailler, écouter, manger, habiter, aimer, étudier). To conjugate them, drop the -ER and add the present-tense endings below. Notice that je, tu, il/elle/on, and ils/elles all sound identical!",
+        table: {
+          headers: ["Pronoun", "Ending", "Parler (to speak)", "Silent letters?"],
+          rows: [
+            ["je", "-e", "je parl<strong>e</strong>", "Yes (sounds like 'parl')"],
+            ["tu", "-es", "tu parl<strong>es</strong>", "Yes (sounds like 'parl')"],
+            ["il / elle / on", "-e", "il parl<strong>e</strong>", "Yes (sounds like 'parl')"],
+            ["nous", "-ons", "nous parl<strong>ons</strong>", "No (par-lon)"],
+            ["vous", "-ez", "vous parl<strong>ez</strong>", "No (par-lay)"],
+            ["ils / elles", "-ent", "ils parl<strong>ent</strong>", "Yes! '-ent' is ALWAYS silent"]
+          ]
+        }
+      },
+      {
+        heading: "2. Reflexive Verbs for Your Morning",
+        body: "When an action is done to yourself (waking up, getting dressed, going to bed), French adds a reflexive pronoun before the verb: me (myself), te (yourself), se (himself/herself/oneself), nous (ourselves), vous (yourselves).",
+        note: { type: "tip", text: "Example: Je me réveille à sept heures (I wake up at 7). Notice the word order when negative: Je NE me réveille PAS tôt (I don't wake up early)." }
+      },
+      {
+        heading: "3. Expressing Frequency",
+        body: "Add natural rhythm to your sentences with time adverbs placed right after the conjugated verb: toujours (always), souvent (often), parfois / quelquefois (sometimes), rarement (rarely), ne... jamais (never)."
+      }
+    ],
+    phrases: [
+      { fr: "Je me réveille à sept heures du matin.", en: "I wake up at 7:00 AM.", note: "Reflexive verb: se réveiller." },
+      { fr: "Ensuite, je prends une douche et je m'habille.", en: "Then, I take a shower and get dressed.", note: "Notice 'm'habille' before silent h." },
+      { fr: "Je travaille de neuf heures à dix-huit heures.", en: "I work from 9 AM to 6 PM.", note: "24-hour clock is standard in France." },
+      { fr: "Tu écoutes souvent de la musique ?", en: "Do you often listen to music?", note: "No 'to' needed after écouter." },
+      { fr: "Nous mangeons ensemble à midi.", en: "We eat together at noon.", note: "Spelling rule: keep the 'e' in mangeons." },
+      { fr: "Ils parlent français à la maison.", en: "They speak French at home.", note: "Remember: '-ent' is silent!" },
+      { fr: "Je ne regarde jamais la télé le matin.", en: "I never watch TV in the morning.", note: "'Ne... jamais' replaces 'pas'." },
+      { fr: "Parfois, j'étudie le français le soir.", en: "Sometimes, I study French in the evening.", note: "Time adverbs can open a sentence." },
+      { fr: "À quelle heure tu te couches ?", en: "What time do you go to bed?", note: "Se coucher = to go to bed." },
+      { fr: "Le week-end, je me repose.", en: "On the weekend, I rest.", note: "'Le week-end' = every weekend." }
+    ],
+    dialogue: {
+      title: "Comparing Morning Routines",
+      lines: [
+        { speaker: "Lucas", side: "left", fr: "Tu es du matin, toi ?", en: "Are you a morning person?" },
+        { speaker: "Maya", side: "right", fr: "Pas vraiment ! Je me réveille à sept heures trente, mais je reste dix minutes au lit.", en: "Not really! I wake up at 7:30, but I stay in bed for ten minutes." },
+        { speaker: "Lucas", side: "left", fr: "Moi, je me lève à six heures et je cours dans le parc.", en: "Me, I get up at 6 and run in the park." },
+        { speaker: "Maya", side: "right", fr: "Quelle énergie ! Tu travailles à quelle heure ?", en: "What energy! What time do you start work?" },
+        { speaker: "Lucas", side: "left", fr: "Je commence à neuf heures, donc j'ai le temps de prendre un grand café.", en: "I start at 9, so I have time to have a big coffee." },
+        { speaker: "Maya", side: "right", fr: "Je commence aussi à neuf heures. Parfois, on déjeune ensemble à midi et demi ?", en: "I also start at 9. Shall we sometimes have lunch together at 12:30?" }
+      ],
+      culturalNote: "In France, the 24-hour clock is used everywhere in schedules, trains, emails, and menus (14h00 = 2 PM, 19h30 = 7:30 PM). Lunch is typically a real break between 12h00 and 14h00."
+    },
+    speaking: [
+      { fr: "Ils parlent et ils écoutent.", tip: "Both '-ent' endings are completely silent! Say: eel parl ay eel zay-koot." },
+      { fr: "Je me réveille toujours tôt.", tip: "Keep the rhythm even across syllables without stressing just one word." },
+      { fr: "Nous mangeons à midi et demi.", tip: "Pronounce 'mangeons' with a soft 'zh' sound: man-zhon." }
+    ],
+    exercises: [
+      { type: "mcq", q: "1. What is the silent ending in \"Ils parlent\"?", options: ["-l", "-par", "-ent", "None"], answer: 2, explain: "In French present tense, the '-ent' ending for ils/elles is ALWAYS silent." },
+      { type: "fill", q: "2. Conjugate travailler: Nous _____ beaucoup.", answer: ["travaillons"], explain: "Regular -ER verb with nous takes -ons: travaillons." },
+      { type: "order", q: "3. Order: \"I wake up at 7.\"", words: ["sept heures.", "me", "Je", "à", "réveille"], answer: "Je me réveille à sept heures.", explain: "Reflexive pronoun 'me' goes directly before the conjugated verb." },
+      { type: "mcq", q: "4. Which phrase means \"I never watch TV\"?", options: ["Je ne regarde pas la télé.", "Je ne regarde jamais la télé.", "Je toujours regarde la télé.", "Je regarde jamais la télé."], answer: 1, explain: "'Ne... jamais' means 'never' and replaces 'pas'." },
+      { type: "fill", q: "5. Spell the 'nous' form of manger: Nous _____.", answer: ["mangeons"], explain: "Keep the 'e' after 'g' so it stays a soft 'zh' sound before '-ons'." },
+      { type: "mcq", q: "6. In France, 18h30 means:", options: ["8:30 AM", "6:30 PM", "6:30 AM", "8:30 PM"], answer: 1, explain: "Subtract 12 from 18 to get 6:30 PM." },
+      { type: "fill", q: "7. Reflexive pronoun for 'tu': Tu _____ couches tard ?", answer: ["te"], explain: "With 'tu', the reflexive pronoun is 'te'." }
+    ]
+  },
+  {
+    id: "u3-l1",
+    unit: "Unit 3 • Café & Food",
+    cefr: "A2",
+    title: "Ordering Food, Partitive Articles & Politeness",
+    xp: 75,
+    estTime: "22 min",
+    overview: "Order effortlessly at any French bakery or restaurant using polite conditional phrases (je voudrais), master partitive articles (du, de la, des, de l') for uncountable food, and handle the bill like a local.",
+    grammarSections: [
+      {
+        heading: "1. Partitive Articles: Some / Any",
+        body: "When talking about an unspecified amount of food or drink, English often drops 'some' ('I drink coffee'). French REQUIRES a partitive article: du (masc.), de la (fem.), de l' (vowel/silent h), or des (plural). After a negative (ne... pas), ALL of them turn into simple 'de' or 'd'!",
+        table: {
+          headers: ["Gender / Number", "Positive (I eat/drink...)", "Negative (I don't eat...)"],
+          rows: [
+            ["Masculine", "Je bois <strong>du</strong> café.", "Je ne bois pas <strong>de</strong> café."],
+            ["Feminine", "Je mange <strong>de la</strong> soupe.", "Je ne mange pas <strong>de</strong> soupe."],
+            ["Vowel / H", "Je prends <strong>de l'</strong>eau.", "Je ne prends pas <strong>d'</strong>eau."],
+            ["Plural", "J'achète <strong>des</strong> croissants.", "Je n'achète pas <strong>de</strong> croissants."]
+          ]
+        }
+      },
+      {
+        heading: "2. How to Sound Polite (Never 'Je veux')",
+        body: "Saying « Je veux un café » sounds blunt or childish. Always use « Je voudrais » (I would like) or « Je vais prendre » (I'll take), followed by « s'il vous plaît »."
+      }
+    ],
+    phrases: [
+      { fr: "Je voudrais un croissant et un café allongé, s'il vous plaît.", en: "I would like a croissant and a long coffee, please.", note: "Allongé = Americano-style espresso." },
+      { fr: "Une carafe d'eau, s'il vous plaît.", en: "A jug of tap water, please.", note: "Free by law in French restaurants!" },
+      { fr: "C'est pour manger sur place ou à emporter ?", en: "Is that to eat in or to take away?", note: "You'll hear this in every bakery." },
+      { fr: "Je vais prendre la formule du midi.", en: "I'll take the lunch set menu.", note: "Usually includes starter + main or main + dessert." },
+      { fr: "Vous avez des plats végétariens ?", en: "Do you have vegetarian dishes?", note: "Useful dietary question." },
+      { fr: "Je ne mange pas de viande.", en: "I don't eat meat.", note: "Negative changes 'de la' → 'de'." },
+      { fr: "C'est délicieux, merci beaucoup !", en: "It's delicious, thank you very much!", note: "Compliment the server." },
+      { fr: "L'addition, s'il vous plaît.", en: "The bill, please.", note: "Servers won't bring it until you ask." }
+    ],
+    dialogue: {
+      title: "Ordering at a Neighborhood Bistro",
+      lines: [
+        { speaker: "Serveur", side: "left", fr: "Bonjour ! Vous avez choisi ?", en: "Hello! Have you chosen?" },
+        { speaker: "Maya", side: "right", fr: "Oui, je voudrais la salade de chèvre chaud, s'il vous plaît.", en: "Yes, I would like the warm goat cheese salad, please." },
+        { speaker: "Serveur", side: "left", fr: "Très bien. Et comme boisson ?", en: "Very good. And to drink?" },
+        { speaker: "Maya", side: "right", fr: "Je vais prendre un jus d'orange et une carafe d'eau, s'il vous plaît.", en: "I'll take an orange juice and a jug of tap water, please." },
+        { speaker: "Serveur", side: "left", fr: "Parfait. Je vous apporte ça tout de suite.", en: "Perfect. I'll bring that right over." },
+        { speaker: "Maya", side: "right", fr: "Merci ! Et excusez-moi, est-ce que je peux payer par carte ?", en: "Thank you! And excuse me, can I pay by card?" }
+      ],
+      culturalNote: "In French restaurants, asking for the bill ('L'addition, s'il vous plaît') is completely normal—waiters consider it rude to rush you by dropping the check before you ask. Service charge is already included in the menu price."
+    },
+    speaking: [
+      { fr: "Je voudrais du pain et de l'eau.", tip: "Keep 'voudrais' ending silent (voo-dreh)." },
+      { fr: "L'addition, s'il vous plaît.", tip: "Clear 'si-voo-pleh' rhythm—soft and polite." }
+    ],
+    exercises: [
+      { type: "mcq", q: "1. Which is the polite way to order a coffee?", options: ["Je veux un café.", "Donne-moi un café.", "Je voudrais un café, s'il vous plaît.", "Avoir un café."], answer: 2, explain: "'Je voudrais' (conditional) + 's'il vous plaît' is the polite standard." },
+      { type: "fill", q: "2. Fill the partitive: Je bois _____ café le matin.", answer: ["du"], explain: "Café is masculine singular, so use 'du'." },
+      { type: "fill", q: "3. Negative rule: Je ne bois pas _____ café.", answer: ["de"], explain: "After 'ne... pas', du/de la/des all become 'de'." },
+      { type: "mcq", q: "4. What is \"une carafe d'eau\"?", options: ["Sparkling water", "Free tap water", "Bottled mineral water", "Hot tea"], answer: 1, explain: "A jug of tap water is free in French restaurants." },
+      { type: "order", q: "5. Order: \"The bill, please.\"", words: ["plaît.", "L'addition,", "vous", "s'il"], answer: "L'addition, s'il vous plaît.", explain: "Standard phrase to request the check." },
+      { type: "mcq", q: "6. \"À emporter\" means:", options: ["To eat here", "To take away", "Spicy", "Vegetarian"], answer: 1, explain: "Sur place = eat in; à emporter = takeaway." }
+    ]
+  },
+  {
+    id: "u4-l1",
+    unit: "Unit 4 • Past Stories",
+    cefr: "A2–B1",
+    title: "Passé Composé: Telling What You Did",
+    xp: 90,
+    estTime: "24 min",
+    overview: "Cross the threshold into intermediate French! Learn how to talk about completed past events using the Passé Composé with both avoir and être (the DR MRS VANDERTRAMP movement verbs).",
+    grammarSections: [
+      {
+        heading: "1. Formula: Auxiliary + Past Participle",
+        body: "Most French verbs form the past tense with the present tense of AVOIR + the past participle. For -ER verbs, simply replace -ER with -É (parler → parlé, manger → mangé, visiter → visité).",
+        table: {
+          headers: ["Infinitive", "Past Participle", "Example in Passé Composé"],
+          rows: [
+            ["parler (-er)", "<strong>parlé</strong>", "J'<strong>ai parlé</strong> avec mon ami."],
+            ["finir (-ir)", "<strong>fini</strong>", "Elle <strong>a fini</strong> son travail."],
+            ["vendre (-re)", "<strong>vendu</strong>", "Nous <strong>avons vendu</strong> la voiture."],
+            ["faire (irreg.)", "<strong>fait</strong>", "Tu <strong>as fait</strong> un bon choix."],
+            ["prendre (irreg.)", "<strong>pris</strong>", "Il <strong>a pris</strong> le train."]
+          ]
+        }
+      },
+      {
+        heading: "2. When to Use ÊTRE Instead of Avoir",
+        body: "A small group of movement/change-of-state verbs (aller, venir, arriver, partir, entrer, sortir, monter, descendre, rester, tomber, naître, mourir) and ALL reflexive verbs use ÊTRE. When you use être, the past participle agrees in gender and number with the subject: Elle est allée (she went), Ils sont partis (they left).",
+        note: { type: "cultural", text: "Spoken tip: In everyday French, people almost NEVER use the literary past tense (passé simple). Passé composé handles 95% of storytelling." }
+      }
+    ],
+    phrases: [
+      { fr: "Hier, j'ai visité le musée du Louvre.", en: "Yesterday, I visited the Louvre museum.", note: "Regular -er verb with avoir." },
+      { fr: "Le week-end dernier, nous sommes allés à Lyon.", en: "Last weekend, we went to Lyon.", note: "'Aller' uses être + agreement (-s)." },
+      { fr: "Elle est arrivée à l'heure.", en: "She arrived on time.", note: "Feminine agreement: -ée." },
+      { fr: "Tu as déjà vu ce film ?", en: "Have you already seen this movie?", note: "Adverb 'déjà' sits between aux and participle." },
+      { fr: "Je n'ai pas compris la question.", en: "I didn't understand the question.", note: "Wrap 'ne... pas' around the auxiliary." },
+      { fr: "D'abord, j'ai pris le métro, puis je suis resté chez moi.", en: "First I took the metro, then I stayed home.", note: "Connectors make your story flow." }
+    ],
+    dialogue: {
+      title: "What Did You Do This Weekend?",
+      lines: [
+        { speaker: "Claire", side: "left", fr: "Salut Maya ! Tu as passé un bon week-end ?", en: "Hi Maya! Did you have a good weekend?" },
+        { speaker: "Maya", side: "right", fr: "Oui, génial ! Samedi, je suis allée au marché et j'ai acheté des fruits frais.", en: "Yes, awesome! On Saturday, I went to the market and bought fresh fruit." },
+        { speaker: "Claire", side: "left", fr: "Super ! Et dimanche, tu as fait quoi ?", en: "Great! And on Sunday, what did you do?" },
+        { speaker: "Maya", side: "right", fr: "J'ai rencontré des amis et nous avons mangé dans un petit restaurant.", en: "I met some friends and we ate at a small restaurant." },
+        { speaker: "Claire", side: "left", fr: "Tu es rentrée tard ?", en: "Did you get home late?" },
+        { speaker: "Maya", side: "right", fr: "Non, je suis rentrée vers vingt-deux heures. J'étais fatiguée !", en: "No, I got home around 10 PM. I was tired!" }
+      ],
+      culturalNote: "Notice the last sentence: 'J'étais fatiguée' uses the imparfait for a background state/feeling, while completed actions ('je suis rentrée') use passé composé."
+    },
+    speaking: [
+      { fr: "Nous sommes allés au cinéma.", tip: "Make the Z-liaison between 'sommes' and 'allés'." },
+      { fr: "J'ai fini mon projet hier.", tip: "Keep 'fini' crisp and short." }
+    ],
+    exercises: [
+      { type: "mcq", q: "1. Which auxiliary verb does \"aller\" (to go) use in passé composé?", options: ["avoir", "être", "faire", "prendre"], answer: 1, explain: "Aller is a movement verb and always uses être." },
+      { type: "fill", q: "2. Past participle of parler: J'ai _____ français.", answer: ["parlé", "parle"], explain: "Drop -er and add -é: parlé." },
+      { type: "mcq", q: "3. Which sentence has the correct feminine agreement?", options: ["Elle est allé.", "Elle a allée.", "Elle est allée.", "Elle sont allée."], answer: 2, explain: "With être, a feminine singular subject adds -e: allée." },
+      { type: "fill", q: "4. Negative past: Je n'ai pas _____ (understood - comprendre).", answer: ["compris"], explain: "Irregular past participle of comprendre is 'compris'." },
+      { type: "order", q: "5. Order: \"Yesterday I ate at home.\"", words: ["mangé", "Hier,", "chez moi.", "j'ai"], answer: "Hier, j'ai mangé chez moi.", explain: "Auxiliary 'ai' goes before the past participle 'mangé'." }
+    ]
+  },
+  {
+    id: "u5-l1",
+    unit: "Unit 5 • B1 Bridge",
+    cefr: "B1",
+    title: "Opinions, Connectors & Nuanced Conversation",
+    xp: 100,
+    estTime: "22 min",
+    overview: "Move from simple sentences to real B1 fluency. Learn how to give nuanced opinions, agree and disagree politely, and link ideas together with French connectors like pourtant, en revanche, and du coup.",
+    grammarSections: [
+      {
+        heading: "1. Upgrading from 'Je pense que'",
+        body: "Native speakers vary their opinion starters constantly. Use these B1 structures to sound natural and articulate in discussions.",
+        table: {
+          headers: ["French Phrase", "English Meaning", "Tone"],
+          rows: [
+            ["<strong>À mon avis, ...</strong>", "In my opinion, ...", "Neutral / polite"],
+            ["<strong>Je trouve que ...</strong>", "I find/feel that ...", "Personal reaction"],
+            ["<strong>Selon moi, ...</strong>", "According to me, ...", "Semi-formal"],
+            ["<strong>Il me semble que ...</strong>", "It seems to me that ...", "Thoughtful / gentle"],
+            ["<strong>Je suis tout à fait d'accord.</strong>", "I completely agree.", "Warm agreement"],
+            ["<strong>Je ne partage pas cet avis.</strong>", "I don't share this view.", "Polite disagreement"]
+          ]
+        }
+      },
+      {
+        heading: "2. Power Connectors for Longer Speech",
+        body: "Connect two short sentences into one smooth thought: parce que (because), donc / du coup (so / as a result), mais (but), pourtant (however/yet), en revanche (on the other hand), d'abord... ensuite... enfin (first... then... finally)."
+      }
+    ],
+    phrases: [
+      { fr: "À mon avis, cette idée est très intéressante.", en: "In my opinion, this idea is very interesting.", note: "Great discussion starter." },
+      { fr: "Du coup, on se retrouve demain ?", en: "So, shall we meet tomorrow?", note: "'Du coup' is the #1 spoken connector in France." },
+      { fr: "En revanche, il faut faire attention au budget.", en: "On the other hand, we must watch the budget.", note: "More nuanced than 'mais'." },
+      { fr: "C'est vrai, pourtant je ne suis pas convaincu(e).", en: "That's true, yet I'm not convinced.", note: "Polite pushback." },
+      { fr: "Je trouve que le français devient plus facile avec la pratique.", en: "I find that French gets easier with practice.", note: "Everyday opinion expression." }
+    ],
+    dialogue: {
+      title: "Debating Living in the City vs. Countryside",
+      lines: [
+        { speaker: "Lucas", side: "left", fr: "Tu préfères habiter en ville ou à la campagne ?", en: "Do you prefer living in the city or the countryside?" },
+        { speaker: "Maya", side: "right", fr: "À mon avis, la ville est pratique pour le travail et les cafés. En revanche, c'est parfois bruyant.", en: "In my opinion, the city is convenient for work and cafés. On the other hand, it's sometimes noisy." },
+        { speaker: "Lucas", side: "left", fr: "Je suis tout à fait d'accord. Du coup, tu voudrais déménager un jour ?", en: "I completely agree. So, would you like to move one day?" },
+        { speaker: "Maya", side: "right", fr: "Peut-être ! J'aime l'énergie de Paris, pourtant la nature me manque parfois.", en: "Maybe! I love Paris's energy, yet I miss nature sometimes." }
+      ],
+      culturalNote: "French conversation culture enjoys friendly debate ('débattre'). Politely disagreeing and explaining why ('Je comprends, mais à mon avis...') is seen as engaging and respectful, not confrontational."
+    },
+    speaking: [
+      { fr: "En revanche, j'aime beaucoup cette ville.", tip: "Smooth nasal 'en' and soft 'ch' in revanche." },
+      { fr: "Je suis tout à fait d'accord avec toi.", tip: "Link 'tout à fait' cleanly: too-ta-feh." }
+    ],
+    exercises: [
+      { type: "mcq", q: "1. Which connector is heard constantly in casual spoken French for \"so / as a result\"?", options: ["Pourtant", "Du coup", "En revanche", "Cependant"], answer: 1, explain: "'Du coup' is the most common everyday spoken connector." },
+      { type: "fill", q: "2. Complete: _____ mon avis, c'est une bonne idée.", answer: ["à", "a", "À"], explain: "'À mon avis' means 'In my opinion'." },
+      { type: "mcq", q: "3. What does \"En revanche\" express?", options: ["Addition", "Contrast (on the other hand)", "Cause", "Time order"], answer: 1, explain: "'En revanche' introduces a balanced contrast." },
+      { type: "order", q: "4. Order: \"I completely agree.\"", words: ["d'accord.", "suis", "tout à fait", "Je"], answer: "Je suis tout à fait d'accord.", explain: "Natural emphatic agreement." }
+    ]
+  }
+];
+
+/* =========================
+   APP STATE & PERSISTENCE
+   ========================= */
+const STORAGE_KEY = "atelier_francais_state_v2";
+let state = loadState();
+let currentTab = "home";
+let activeLessonId = null;
+let vocabFilter = "all";
+let reviewIdx = 0;
+let reviewFlipped = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 77, streak: 1, completed: [], hideDialogueEn: false };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  document.getElementById("xp-count").textContent = state.xp;
+  document.getElementById("streak-count").textContent = state.streak;
+}
+
+/* =========================
+   SPEECH (TTS & STT)
+   ========================= */
+function speakFR(text, rate = 0.92) {
+  if (!("speechSynthesis" in window)) {
+    alert("Audio playback is not supported on this browser.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "fr-FR";
+  u.rate = rate;
+  const voices = window.speechSynthesis.getVoices();
+  const fr = voices.find(v => v.lang.startsWith("fr"));
+  if (fr) u.voice = fr;
+  window.speechSynthesis.speak(u);
+}
+
+function startListeningCheck(targetText, outId) {
+  const out = document.getElementById(outId);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    out.textContent = "Microphone recognition isn't supported in this browser. Try Chrome or Safari over HTTPS.";
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "fr-FR";
+  rec.interimResults = false;
+  out.textContent = "🎙️ Listening... Speak the French phrase now.";
+  rec.onresult = (e) => {
+    const heard = e.results[0][0].transcript;
+    out.innerHTML = `You said: <strong>"${heard}"</strong><br>Target: <em>"${targetText}"</em>`;
+  };
+  rec.onerror = () => {
+    out.textContent = "Could not capture audio. Check microphone permissions and try again.";
+  };
+  rec.start();
+}
+
+/* =========================
+   NAVIGATION & RENDERING
+   ========================= */
+function setTab(tab) {
+  currentTab = tab;
+  activeLessonId = null;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => setTab(btn.dataset.tab));
+});
+
+function openLesson(id) {
+  activeLessonId = id;
+  currentTab = "lessons";
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "lessons"));
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function render() {
+  saveState();
+  const root = document.getElementById("app-root");
+  if (activeLessonId) {
+    root.innerHTML = renderLessonDetail(activeLessonId);
+    return;
+  }
+  switch (currentTab) {
+    case "home": root.innerHTML = renderHome(); break;
+    case "lessons": root.innerHTML = renderLessonsList(); break;
+    case "vocab": root.innerHTML = renderVocab(); break;
+    case "review": root.innerHTML = renderReview(); break;
+    case "listening": root.innerHTML = renderListening(); break;
+    case "more": root.innerHTML = renderMore(); break;
+  }
+}
+
+/* =========================
+   VIEWS
+   ========================= */
+function renderHome() {
+  const doneCount = state.completed.length;
+  const pct = Math.round((doneCount / LESSONS.length) * 100);
+  const nextLesson = LESSONS.find(l => !state.completed.includes(l.id)) || LESSONS[0];
+  return `
+    <div class="card highlight">
+      <div class="cefr-badge">A1–A2 → B1 PATH</div>
+      <h1>Bonjour ! Ready to build real French?</h1>
+      <p>Every lesson now includes full grammar tables, cultural notes, realistic dialogues with audio, speaking practice, and extended interactive exercises.</p>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="row-between muted" style="margin-bottom:14px">
+        <span>${doneCount} / ${LESSONS.length} lessons completed</span>
+        <span>${pct}%</span>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="openLesson('${nextLesson.id}')">
+        ▶ Continue: ${nextLesson.title}
+      </button>
+    </div>
+
+    <h2>Your Learning Modules</h2>
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <div><strong>📖 Long-Form Lessons</strong><div class="muted">Grammar deep dives, dialogues & 6–8 exercises each</div></div>
+        <button class="btn btn-secondary" onclick="setTab('lessons')">Open</button>
+      </div>
+      <div class="section-divider"></div>
+      <div class="row-between" style="margin-bottom:10px">
+        <div><strong>📚 Full Vocabulary Bank</strong><div class="muted">${getAllPhrases().length} phrases with instant French audio</div></div>
+        <button class="btn btn-secondary" onclick="setTab('vocab')">Browse</button>
+      </div>
+      <div class="section-divider"></div>
+      <div class="row-between">
+        <div><strong>🔁 Flashcard Review</strong><div class="muted">Active recall deck across all units</div></div>
+        <button class="btn btn-secondary" onclick="setTab('review')">Review</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLessonsList() {
+  return `
+    <h1>Curriculum & Lessons</h1>
+    <p class="muted" style="margin-bottom:16px">Long-form lessons designed to take you from A1–A2 foundations into confident B1 conversation.</p>
+    ${LESSONS.map((l, idx) => {
+      const done = state.completed.includes(l.id);
+      return `
+        <div class="lesson-item ${done ? "done" : ""}" onclick="openLesson('${l.id}')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="lesson-num">${done ? "✓" : idx + 1}</div>
+            <div>
+              <div class="muted" style="font-size:0.78rem;font-weight:700;color:#a5b4fc">${l.cefr} • ${l.unit} • ${l.estTime}</div>
+              <div style="font-weight:700;font-size:1rem;color:#fff">${l.title}</div>
+              <div class="muted" style="font-size:0.82rem">${l.phrases.length} phrases • ${l.dialogue.lines.length}-line dialogue • ${l.exercises.length} exercises</div>
+            </div>
+          </div>
+          <span style="color:var(--muted);font-size:1.2rem">›</span>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+function renderLessonDetail(id) {
+  const l = LESSONS.find(x => x.id === id);
+  if (!l) return renderLessonsList();
+  const isDone = state.completed.includes(l.id);
+
+  const grammarHTML = l.grammarSections.map(g => `
+    <div class="card">
+      <h3>${g.heading}</h3>
+      <p>${g.body}</p>
+      ${g.table ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${g.table.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+            <tbody>${g.table.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>
+          </table>
+        </div>
+      ` : ""}
+      ${g.note ? `<div class="note-box ${g.note.type === 'cultural' ? 'cultural' : g.note.type === 'tip' ? 'tip' : ''}">${g.note.text}</div>` : ""}
+    </div>
+  `).join("");
+
+  const phrasesHTML = l.phrases.map(p => `
+    <div class="phrase-row">
+      <div>
+        <div class="phrase-fr">${escapeHtml(p.fr)}</div>
+        <div class="phrase-en">${escapeHtml(p.en)}</div>
+        ${p.note ? `<div class="phrase-note">💡 ${escapeHtml(p.note)}</div>` : ""}
+      </div>
+      <button class="btn-audio" onclick="speakFR('${jsEsc(p.fr)}')" title="Listen">🔊</button>
+    </div>
+  `).join("");
+
+  const dialogueHTML = `
+    <div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <h3>💬 ${l.dialogue.title}</h3>
+        <button class="btn btn-secondary" style="padding:6px 10px;font-size:0.8rem" onclick="toggleDialogueEn()">
+          ${state.hideDialogueEn ? "Show English" : "Hide English"}
+        </button>
+      </div>
+      <div class="dialogue-box ${state.hideDialogueEn ? "hide-en" : ""}" id="dialogue-box">
+        ${l.dialogue.lines.map(line => `
+          <div class="bubble ${line.side}">
+            <div class="bubble-speaker">
+              <span>${line.speaker}</span>
+              <button class="btn-ghost" style="padding:0 4px;font-size:1rem" onclick="speakFR('${jsEsc(line.fr)}')">🔊</button>
+            </div>
+            <div class="bubble-fr">${escapeHtml(line.fr)}</div>
+            <div class="bubble-en">${escapeHtml(line.en)}</div>
+          </div>
+        `).join("")}
+      </div>
+      ${l.dialogue.culturalNote ? `<div class="note-box cultural" style="margin-top:14px">🌍 <strong>Cultural Note:</strong> ${l.dialogue.culturalNote}</div>` : ""}
+    </div>
+  `;
+
+  const speakingHTML = l.speaking.map((s, i) => `
+    <div class="speak-box">
+      <div class="row-between">
+        <div>
+          <div class="phrase-fr">${escapeHtml(s.fr)}</div>
+          <div class="muted" style="font-size:0.84rem;margin-top:3px">🗣️ ${escapeHtml(s.tip)}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-audio" onclick="speakFR('${jsEsc(s.fr)}', 0.8)" title="Hear slow">🐢</button>
+          <button class="btn-audio" onclick="startListeningCheck('${jsEsc(s.fr)}', 'spk-${i}')" title="Practice speaking">🎙️</button>
+        </div>
+      </div>
+      <div class="speak-result" id="spk-${i}"></div>
+    </div>
+  `).join("");
+
+  const exercisesHTML = l.exercises.map((ex, i) => {
+    if (ex.type === "mcq") {
+      return `
+        <div class="quiz-card" id="ex-${i}">
+          <div class="quiz-q">${escapeHtml(ex.q)}</div>
+          <div class="mcq-options">
+            ${ex.options.map((opt, oi) => `
+              <button class="mcq-btn" onclick="checkMcq(${i}, ${oi}, ${ex.answer}, '${jsEsc(ex.explain)}', this)">${escapeHtml(opt)}</button>
+            `).join("")}
+          </div>
+          <div class="feedback" id="fb-${i}"></div>
+        </div>
+      `;
+    }
+    if (ex.type === "fill") {
+      return `
+        <div class="quiz-card" id="ex-${i}">
+          <div class="quiz-q">${escapeHtml(ex.q)}</div>
+          <div class="input-row">
+            <input class="text-input" id="inp-${i}" placeholder="Type French word..." />
+            <button class="btn btn-primary" onclick='checkFill(${i}, ${JSON.stringify(ex.answer)}, "${jsEsc(ex.explain)}")'>Check</button>
+          </div>
+          <div class="feedback" id="fb-${i}"></div>
+        </div>
+      `;
+    }
+    if (ex.type === "order") {
+      return `
+        <div class="quiz-card" id="ex-${i}">
+          <div class="quiz-q">${escapeHtml(ex.q)}</div>
+          <div class="word-bank">
+            ${ex.words.map(w => `<button class="word-chip" onclick="appendWord(${i}, '${jsEsc(w)}')">${escapeHtml(w)}</button>`).join("")}
+          </div>
+          <input class="text-input" id="ord-${i}" style="width:100%;margin-bottom:8px" placeholder="Click words above or type..." />
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="checkOrder(${i}, '${jsEsc(ex.answer)}', '${jsEsc(ex.explain)}')">Check</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('ord-${i}').value=''">Clear</button>
+          </div>
+          <div class="feedback" id="fb-${i}"></div>
+        </div>
+      `;
+    }
+    return "";
+  }).join("");
+
+  return `
+    <button class="btn btn-ghost" style="padding-left:0;margin-bottom:8px" onclick="activeLessonId=null;render();">← Back to Lessons</button>
+    <div class="cefr-badge">${l.cefr} • ${l.unit} • ${l.estTime}</div>
+    <h1>${l.title}</h1>
+    <div class="card">
+      <p style="margin-bottom:0">${l.overview}</p>
+    </div>
+
+    <h2>📘 Grammar Deep Dive</h2>
+    ${grammarHTML}
+
+    <h2>🗣️ Key Phrases & Vocabulary (${l.phrases.length})</h2>
+    ${phrasesHTML}
+
+    <h2>💬 Real-World Dialogue</h2>
+    ${dialogueHTML}
+
+    <h2>🎙️ Speaking & Pronunciation</h2>
+    ${speakingHTML}
+
+    <h2>✅ Extended Knowledge Check (${l.exercises.length} exercises)</h2>
+    ${exercisesHTML}
+
+    <button class="btn btn-green" onclick="completeLesson('${l.id}', ${l.xp})" style="margin-top:8px">
+      ${isDone ? "✓ Lesson Completed (Replay XP +10)" : `Complete Lesson & Claim +${l.xp} XP`}
+    </button>
+  `;
+}
+
+function toggleDialogueEn() {
+  state.hideDialogueEn = !state.hideDialogueEn;
+  saveState();
+  const box = document.getElementById("dialogue-box");
+  if (box) box.classList.toggle("hide-en", state.hideDialogueEn);
+  render();
+}
+
+function checkMcq(exIdx, picked, answer, explain, btn) {
+  const card = document.getElementById(`ex-${exIdx}`);
+  card.querySelectorAll(".mcq-btn").forEach(b => b.classList.remove("correct", "wrong"));
+  const fb = document.getElementById(`fb-${exIdx}`);
+  if (picked === answer) {
+    btn.classList.add("correct");
+    fb.className = "feedback show ok";
+    fb.innerHTML = `✅ Correct! ${explain}`;
+  } else {
+    btn.classList.add("wrong");
+    fb.className = "feedback show no";
+    fb.innerHTML = `❌ Not quite. ${explain}`;
+  }
+}
+
+function checkFill(exIdx, answers, explain) {
+  const val = (document.getElementById(`inp-${exIdx}`).value || "").trim().toLowerCase();
+  const fb = document.getElementById(`fb-${exIdx}`);
+  const ok = answers.some(a => a.toLowerCase() === val);
+  if (ok) {
+    fb.className = "feedback show ok";
+    fb.innerHTML = `✅ Correct! ${explain}`;
+  } else {
+    fb.className = "feedback show no";
+    fb.innerHTML = `❌ Expected: <strong>${answers[0]}</strong>. ${explain}`;
+  }
+}
+
+function appendWord(exIdx, word) {
+  const inp = document.getElementById(`ord-${exIdx}`);
+  inp.value = inp.value ? inp.value + " " + word : word;
+}
+
+function checkOrder(exIdx, target, explain) {
+  const val = (document.getElementById(`ord-${exIdx}`).value || "").trim().replace(/\s+/g, " ");
+  const fb = document.getElementById(`fb-${exIdx}`);
+  if (val.toLowerCase() === target.toLowerCase()) {
+    fb.className = "feedback show ok";
+    fb.innerHTML = `✅ Perfect order! ${explain}`;
+  } else {
+    fb.className = "feedback show no";
+    fb.innerHTML = `❌ Correct sentence: <strong>${target}</strong>. ${explain}`;
+  }
+}
+
+function completeLesson(id, xp) {
+  if (!state.completed.includes(id)) {
+    state.completed.push(id);
+    state.xp += xp;
+  } else {
+    state.xp += 10;
+  }
+  saveState();
+  alert(`Bravo ! Lesson saved. Total XP: ${state.xp}`);
+  activeLessonId = null;
+  render();
+}
+
+/* =========================
+   VOCAB, REVIEW, LISTENING, MORE
+   ========================= */
+function getAllPhrases() {
+  const list = [];
+  LESSONS.forEach(l => l.phrases.forEach(p => list.push({ ...p, unit: l.cefr, lessonTitle: l.title })));
+  return list;
+}
+
+function renderVocab() {
+  const all = getAllPhrases();
+  const filtered = vocabFilter === "all" ? all : all.filter(p => p.unit.includes(vocabFilter));
+  return `
+    <h1>Vocabulary Bank</h1>
+    <p class="muted" style="margin-bottom:12px">Tap any speaker button to hear natural French pronunciation.</p>
+    <div class="filter-row">
+      ${["all", "A1", "A2", "B1"].map(f => `
+        <button class="pill ${vocabFilter === f ? "active" : ""}" onclick="vocabFilter='${f}';render();">${f === "all" ? "All Levels" : f}</button>
+      `).join("")}
+    </div>
+    <input class="text-input search-box" id="vocab-search" placeholder="Search French or English..." oninput="filterVocabDOM()" />
+    <div id="vocab-list">
+      ${filtered.map(p => `
+        <div class="phrase-row v-item" data-q="${(p.fr + ' ' + p.en).toLowerCase()}">
+          <div>
+            <div class="phrase-fr">${escapeHtml(p.fr)}</div>
+            <div class="phrase-en">${escapeHtml(p.en)}</div>
+            <div class="phrase-note">${p.unit} • ${escapeHtml(p.lessonTitle)}</div>
+          </div>
+          <button class="btn-audio" onclick="speakFR('${jsEsc(p.fr)}')">🔊</button>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function filterVocabDOM() {
+  const q = (document.getElementById("vocab-search").value || "").toLowerCase();
+  document.querySelectorAll(".v-item").forEach(el => {
+    el.style.display = el.dataset.q.includes(q) ? "flex" : "none";
+  });
+}
+
+function renderReview() {
+  const all = getAllPhrases();
+  if (reviewIdx >= all.length) reviewIdx = 0;
+  const card = all[reviewIdx];
+  return `
+    <h1>Flashcard Review</h1>
+    <p class="muted">Card ${reviewIdx + 1} of ${all.length} • Tap the card to reveal the English translation.</p>
+    <div class="flashcard" onclick="reviewFlipped=!reviewFlipped;render();">
+      <div class="fc-front">${escapeHtml(card.fr)}</div>
+      ${reviewFlipped ? `<div class="fc-back">${escapeHtml(card.en)}<div class="muted" style="font-size:0.84rem;margin-top:8px">${escapeHtml(card.note || "")}</div></div>` : `<div class="muted" style="margin-top:16px">Tap to flip</div>`}
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-secondary" onclick="speakFR('${jsEsc(card.fr)}')">🔊 Listen</button>
+      <button class="btn btn-secondary" onclick="reviewFlipped=false;reviewIdx=(reviewIdx+1)%${all.length};render();">Again</button>
+      <button class="btn btn-primary" onclick="state.xp+=5;saveState();reviewFlipped=false;reviewIdx=(reviewIdx+1)%${all.length};render();">Got it (+5 XP)</button>
+    </div>
+  `;
+}
+
+function renderListening() {
+  const sample = getAllPhrases().slice(0, 10);
+  return `
+    <h1>Listening Studio</h1>
+    <p class="muted" style="margin-bottom:14px">Train your ear by listening at normal (1x) or slow (0.75x) speed before checking the English meaning.</p>
+    ${sample.map((p, i) => `
+      <div class="card">
+        <div class="row-between">
+          <strong>Clip #${i + 1} • ${p.unit}</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-primary" style="padding:7px 12px;font-size:0.84rem" onclick="speakFR('${jsEsc(p.fr)}', 0.95)">▶ Normal</button>
+            <button class="btn btn-secondary" style="padding:7px 12px;font-size:0.84rem" onclick="speakFR('${jsEsc(p.fr)}', 0.72)">🐢 Slow</button>
+          </div>
+        </div>
+        <details style="margin-top:10px">
+          <summary style="cursor:pointer;color:#a5b4fc;font-size:0.88rem;font-weight:600">Reveal transcript & translation</summary>
+          <div style="margin-top:8px">
+            <div class="phrase-fr">${escapeHtml(p.fr)}</div>
+            <div class="phrase-en">${escapeHtml(p.en)}</div>
+          </div>
+        </details>
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderMore() {
+  return `
+    <h1>More & Settings</h1>
+    <div class="card">
+      <h3>About Atelier Français</h3>
+      <p>Complete interactive French-learning app built for English-speaking learners progressing from A1–A2 towards B1. All progress is saved locally in your browser.</p>
+    </div>
+    <div class="card">
+      <h3>Progress Management</h3>
+      <p class="muted">XP: <strong>${state.xp}</strong> • Completed lessons: <strong>${state.completed.length} / ${LESSONS.length}</strong></p>
+      <button class="btn btn-secondary" style="margin-top:8px" onclick="if(confirm('Reset all XP and completed lessons?')){localStorage.removeItem(STORAGE_KEY);state=loadState();render();}">Reset Progress</button>
+    </div>
+  `;
+}
+
+/* Helpers */
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function jsEsc(s) {
+  return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
