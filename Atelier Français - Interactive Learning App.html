@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Français — A1 to B2 Interactive French Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .glass-card { background: rgba(255,255,255,0.92); backdrop-filter: blur(8px); }
+    .progress-bar-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .toast-enter { animation: slideUp 0.3s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 items-center"></div>
+
+  <!-- Custom Modal (replaces alert/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <h3 id="modal-title" class="text-xl font-bold text-slate-900 mb-2">Confirm</h3>
+      <p id="modal-body" class="text-slate-600 text-sm mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2.5 rounded-xl font-semibold text-sm text-white bg-indigo-600 hover:bg-indigo-700 transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex md:flex-col md:w-64 bg-white border-r border-slate-200 fixed inset-y-0 left-0 z-30">
+      <div class="p-6 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-lg shadow-md">AF</div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 leading-tight">Atelier Français</h1>
+          <p class="text-xs text-slate-500 font-medium">A1 → B2 Interactive</p>
+        </div>
+      </div>
+
+      <nav id="desktop-nav" class="flex-1 px-3 space-y-1 overflow-y-auto no-scrollbar"></nav>
+
+      <div class="p-4 border-t border-slate-100">
+        <div class="bg-gradient-to-br from-indigo-50 to-emerald-50 rounded-2xl p-3.5 border border-indigo-100/60">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+            <span>Est. Level</span>
+            <span id="sidebar-level-badge" class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-bold">A1–A2</span>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-600 mt-2">
+            <span class="flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-amber-500"></i> <span id="sidebar-streak">0</span>d streak</span>
+            <span class="flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-indigo-500"></i> <span id="sidebar-xp">0</span> XP</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-sm">AF</div>
+        <span class="font-bold text-slate-900 text-base">Atelier Français</span>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <span class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200/60">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i> <span id="mobile-streak">0</span>
+        </span>
+        <span class="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full border border-indigo-200/60">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i> <span id="mobile-xp">0</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 md:ml-64 pb-24 md:pb-10">
+      <div id="app-view" class="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 fade-in"></div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around px-1 py-2 shadow-lg"></nav>
+  </div>
+
+<script>
+/* =========================================================================
+   1. CONFIGURATION & STATE MANAGEMENT (localStorage)
+   ========================================================================= */
+const STORAGE_KEY = 'atelier_francais_v1_state';
+
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Home', icon: 'home', mobile: true },
+  { id: 'curriculum', label: 'Lessons', icon: 'book-open', mobile: true },
+  { id: 'vocab', label: 'Vocab', icon: 'library', mobile: true },
+  { id: 'srs', label: 'Review', icon: 'repeat', mobile: true },
+  { id: 'grammar', label: 'Grammar', icon: 'graduation-cap', mobile: false },
+  { id: 'listening', label: 'Listening', icon: 'headphones', mobile: true },
+  { id: 'speaking', label: 'Speaking', icon: 'mic', mobile: false },
+  { id: 'conversation', label: 'Dialogue', icon: 'message-circle', mobile: false },
+  { id: 'stats', label: 'Stats & Test', icon: 'bar-chart-3', mobile: false },
+  { id: 'cms', label: 'CMS & Settings', icon: 'settings', mobile: false },
+];
+
+const DEFAULT_STATE = {
+  xp: 0,
+  dailyXp: 0,
+  dailyGoal: 100,
+  streak: 1,
+  lastActiveDate: new Date().toISOString().slice(0, 10),
+  estimatedLevel: 'A1–A2',
+  completedLessons: [],
+  quizStats: { answered: 0, correct: 0 },
+  listeningCount: 0,
+  speakingCount: 0,
+  srs: {}, // wordId -> { status: 'new'|'learning'|'review'|'mastered', interval, ease, reps, nextReview }
+  customVocab: [],
+  customSentences: [],
+  settings: {
+    ttsRate: 1.0,
+    ttsVoiceURI: '',
+  },
+  assessmentHistory: []
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+    // Check streak continuity
+    const today = new Date().toISOString().slice(0, 10);
+    if (merged.lastActiveDate !== today) {
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (merged.lastActiveDate === yesterday) {
+        merged.streak = (merged.streak || 0) + 1;
+      } else {
+        merged.streak = 1;
+      }
+      merged.dailyXp = 0;
+      merged.lastActiveDate = today;
+    }
+    return merged;
+  } catch (e) {
+    console.error('Failed to load state:', e);
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+let state = loadState();
+let currentView = 'dashboard';
+let activeLessonId = null;
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.error('Failed to save state:', e);
+  }
+  updateHeaderBadges();
+}
+
+function addXP(amount, reason = '') {
+  state.xp += amount;
+  state.dailyXp += amount;
+  saveState();
+  showToast(`+${amount} XP${reason ? ' · ' + reason : ''}`, 'success');
+}
+
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  const colors = type === 'success'
+    ? 'bg-emerald-600 text-white'
+    : type === 'error'
+    ? 'bg-rose-600 text-white'
+    : 'bg-slate-900 text-white';
+  el.className = `toast-enter px-4 py-2.5 rounded-2xl text-sm font-semibold shadow-lg ${colors}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity 0.3s';
+    setTimeout(() => el.remove(), 300);
+  }, 2600);
+}
+
+function showModal(title, body, onConfirm, confirmText = 'Confirm') {
+  const modal = document.getElementById('custom-modal');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  const confirmBtn = document.getElementById('modal-confirm');
+  confirmBtn.textContent = confirmText;
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  const close = () => {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  };
+  document.getElementById('modal-cancel').onclick = close;
+  confirmBtn.onclick = () => { close(); onConfirm(); };
+}
+
+/* =========================================================================
+   2. WEB SPEECH API (TTS & STT)
+   ========================================================================= */
+function getFrenchVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return window.speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('fr'));
+}
+
+function speakFrench(text, rateOverride = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('Speech synthesis not supported in this browser.', 'error');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'fr-FR';
+  utter.rate = rateOverride !== null ? rateOverride : (state.settings.ttsRate || 1.0);
+  const voices = getFrenchVoices();
+  if (state.settings.ttsVoiceURI) {
+    const selected = voices.find(v => v.voiceURI === state.settings.ttsVoiceURI);
+    if (selected) utter.voice = selected;
+  } else if (voices.length > 0) {
+    utter.voice = voices[0];
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+/* =========================================================================
+   3. MODULAR VOCABULARY DATABASE (~400 DISTINCT FRENCH WORDS, A1–B2)
+   Compact format expanded into rich objects at runtime to keep file fast.
+   Fields: [fr, en, pos, genderPlural, pron, exFr, exEn, level, theme]
+   ========================================================================= */
+const RAW_VOCAB = [
+  // --- EVERYDAY LIFE (28) ---
+  ["bonjour", "hello / good morning", "interj.", "—", "bohn-zhoor", "Bonjour, comment allez-vous aujourd'hui ?", "Hello, how are you today?", "A1", "Everyday Life"],
+  ["merci", "thank you", "interj.", "—", "mehr-see", "Merci beaucoup pour votre aide.", "Thank you very much for your help.", "A1", "Everyday Life"],
+  ["s'il vous plaît", "please (formal)", "phrase", "—", "seel voo pleh", "Un café, s'il vous plaît.", "A coffee, please.", "A1", "Everyday Life"],
+  ["excusez-moi", "excuse me", "phrase", "—", "ex-koo-zay mwah", "Excusez-moi, où est la gare ?", "Excuse me, where is the station?", "A1", "Everyday Life"],
+  ["oui", "yes", "adv.", "—", "wee", "Oui, je comprends bien.", "Yes, I understand well.", "A1", "Everyday Life"],
+  ["non", "no", "adv.", "—", "nohn", "Non, ce n'est pas possible.", "No, that is not possible.", "A1", "Everyday Life"],
+  ["aujourd'hui", "today", "adv.", "—", "oh-zhoor-dwee", "Aujourd'hui il fait très beau.", "Today the weather is very nice.", "A1", "Everyday Life"],
+  ["demain", "tomorrow", "adv.", "—", "duh-man", "À demain matin !", "See you tomorrow morning!", "A1", "Everyday Life"],
+  ["hier", "yesterday", "adv.", "—", "ee-ehr", "Hier, je suis resté chez moi.", "Yesterday, I stayed home.", "A1", "Everyday Life"],
+  ["maintenant", "now", "adv.", "—", "mant-nahn", "Je dois partir maintenant.", "I have to leave now.", "A1", "Everyday Life"],
+  ["toujours", "always / still", "adv.", "—", "too-zhoor", "Elle est toujours à l'heure.", "She is always on time.", "A1", "Everyday Life"],
+  ["souvent", "often", "adv.", "—", "soo-vahn", "Nous sortons souvent le vendredi.", "We often go out on Fridays.", "A1", "Everyday Life"],
+  ["jamais", "never", "adv.", "—", "zhah-meh", "Je ne bois jamais de soda.", "I never drink soda.", "A1", "Everyday Life"],
+  ["parfois", "sometimes", "adv.", "—", "par-fwah", "Parfois, j'aime lire le soir.", "Sometimes, I like to read in the evening.", "A2", "Everyday Life"],
+  ["le matin", "morning", "noun", "m. / les matins", "luh mah-tan", "Le matin, je prends un thé.", "In the morning, I have a tea.", "A1", "Everyday Life"],
+  ["le soir", "evening", "noun", "m. / les soirs", "luh swahr", "Ce soir, on regarde un film.", "Tonight, we are watching a movie.", "A1", "Everyday Life"],
+  ["la semaine", "week", "noun", "f. / les semaines", "lah suh-mehn", "Je travaille cinq jours par semaine.", "I work five days a week.", "A1", "Everyday Life"],
+  ["l'année", "year", "noun", "f. / les années", "lah-nay", "Cette année est passée vite.", "This year went by quickly.", "A1", "Everyday Life"],
+  ["l'heure", "hour / time", "noun", "f. / les heures", "luhr", "Quelle heure est-il ?", "What time is it?", "A1", "Everyday Life"],
+  ["le rendez-vous", "appointment / date", "noun", "m. / inv.", "luh rahn-day-voo", "J'ai un rendez-vous à midi.", "I have an appointment at noon.", "A2", "Everyday Life"],
+  ["l'habitude", "habit", "noun", "f. / les habitudes", "lah-bee-tood", "C'est une bonne habitude.", "That is a good habit.", "A2", "Everyday Life"],
+  ["se réveiller", "to wake up", "verb", "reflexive", "suh ray-veh-yay", "Je me réveille à sept heures.", "I wake up at seven o'clock.", "A1", "Everyday Life"],
+  ["se coucher", "to go to bed", "verb", "reflexive", "suh koo-shay", "Il se couche vers vingt-trois heures.", "He goes to bed around 11 pm.", "A2", "Everyday Life"],
+  ["chercher", "to look for", "verb", "reg. -er", "shehr-shay", "Je cherche mes clés partout.", "I am looking for my keys everywhere.", "A1", "Everyday Life"],
+  ["trouver", "to find", "verb", "reg. -er", "troo-vay", "Tu as trouvé ton téléphone ?", "Did you find your phone?", "A1", "Everyday Life"],
+  ["oublier", "to forget", "verb", "reg. -er", "oo-blee-ay", "N'oublie pas ton parapluie.", "Don't forget your umbrella.", "A2", "Everyday Life"],
+  ["se souvenir", "to remember", "verb", "reflexive irr.", "suh soo-vuh-neer", "Je me souviens très bien de ce jour.", "I remember that day very well.", "B1", "Everyday Life"],
+  ["profiter de", "to make the most of / enjoy", "verb", "reg. -er", "pro-fee-tay duh", "Profite bien de ton week-end !", "Enjoy your weekend!", "B1", "Everyday Life"],
+
+  // --- FAMILY & RELATIONSHIPS (24) ---
+  ["la famille", "family", "noun", "f. / les familles", "lah fah-meey", "Ma famille habite en Angleterre.", "My family lives in England.", "A1", "Family & Relationships"],
+  ["la mère", "mother", "noun", "f. / les mères", "lah mehr", "Ma mère cuisine très bien.", "My mother cooks very well.", "A1", "Family & Relationships"],
+  ["le père", "father", "noun", "m. / les pères", "luh pehr", "Mon père est ingénieur.", "My father is an engineer.", "A1", "Family & Relationships"],
+  ["les parents", "parents", "noun", "m. pl.", "lay pah-rahn", "Mes parents viennent ce week-end.", "My parents are coming this weekend.", "A1", "Family & Relationships"],
+  ["le frère", "brother", "noun", "m. / les frères", "luh frehr", "J'ai un frère plus jeune.", "I have a younger brother.", "A1", "Family & Relationships"],
+  ["la sœur", "sister", "noun", "f. / les sœurs", "lah suhr", "Ma sœur étudie la médecine.", "My sister studies medicine.", "A1", "Family & Relationships"],
+  ["le fils", "son", "noun", "m. / les fils", "luh fees", "Leur fils a cinq ans.", "Their son is five years old.", "A1", "Family & Relationships"],
+  ["la fille", "daughter / girl", "noun", "f. / les filles", "lah feey", "La fille joue dans le parc.", "The girl is playing in the park.", "A1", "Family & Relationships"],
+  ["les grands-parents", "grandparents", "noun", "m. pl.", "lay grahn-pah-rahn", "Nous visitons nos grands-parents.", "We are visiting our grandparents.", "A1", "Family & Relationships"],
+  ["l'ami", "friend (male)", "noun", "m. / les amis", "lah-mee", "C'est mon meilleur ami.", "He is my best friend.", "A1", "Family & Relationships"],
+  ["l'amie", "friend (female)", "noun", "f. / les amies", "lah-mee", "J'ai déjeuné avec une amie.", "I had lunch with a friend.", "A1", "Family & Relationships"],
+  ["le voisin", "neighbor", "noun", "m. / les voisins", "luh vwah-zan", "Notre voisin est très sympa.", "Our neighbor is very nice.", "A2", "Family & Relationships"],
+  ["le mariage", "wedding / marriage", "noun", "m. / les mariages", "luh mah-ryahzh", "Le mariage aura lieu en juin.", "The wedding will take place in June.", "A2", "Family & Relationships"],
+  ["l'enfance", "childhood", "noun", "f.", "lahn-fahns", "Il raconte son enfance à Lyon.", "He talks about his childhood in Lyon.", "B1", "Family & Relationships"],
+  ["la confiance", "trust", "noun", "f.", "lah kohn-fyahns", "La confiance est essentielle.", "Trust is essential.", "B1", "Family & Relationships"],
+  ["le respect", "respect", "noun", "m.", "luh rehs-peh", "Le respect mutuel est important.", "Mutual respect is important.", "B1", "Family & Relationships"],
+  ["soutenir", "to support", "verb", "irr.", "soot-neer", "Elle soutient toujours ses proches.", "She always supports her loved ones.", "B1", "Family & Relationships"],
+  ["s'entendre bien", "to get along well", "verb", "reflexive", "sahn-tahn-druh byan", "Nous nous entendons très bien.", "We get along very well.", "A2", "Family & Relationships"],
+  ["ressembler à", "to resemble / look like", "verb", "reg. -er", "ruh-sahm-blay ah", "Tu ressembles beaucoup à ton père.", "You look a lot like your father.", "B1", "Family & Relationships"],
+  ["le beau-frère", "brother-in-law", "noun", "m. / les beaux-frères", "luh boh-frehr", "Mon beau-frère habite à Nice.", "My brother-in-law lives in Nice.", "B1", "Family & Relationships"],
+  ["la belle-mère", "mother-in-law / stepmother", "noun", "f. / les belles-mères", "lah behl-mehr", "Sa belle-mère est très accueillante.", "His mother-in-law is very welcoming.", "B1", "Family & Relationships"],
+  ["l'oncle", "uncle", "noun", "m. / les oncles", "lohn-kluh", "Mon oncle aime voyager.", "My uncle likes to travel.", "A2", "Family & Relationships"],
+  ["la tante", "aunt", "noun", "f. / les tantes", "lah tahnt", "Ma tante nous a invités à dîner.", "My aunt invited us to dinner.", "A2", "Family & Relationships"],
+  ["proche", "close", "adj.", "inv. s. / proches", "prosh", "Je suis très proche de ma sœur.", "I am very close to my sister.", "A2", "Family & Relationships"],
+
+  // --- ROMANTIC & COUPLE LIFE (20) ---
+  ["l'amour", "love", "noun", "m. / les amours", "lah-moor", "L'amour donne des ailes.", "Love gives you wings.", "A1", "Romantic/Couple Life"],
+  ["le couple", "couple", "noun", "m. / les couples", "luh koopl", "C'est un couple très uni.", "They are a very close couple.", "A2", "Romantic/Couple Life"],
+  ["le partenaire", "partner", "noun", "m./f. / les partenaires", "luh par-tuh-nehr", "Je vis avec mon partenaire.", "I live with my partner.", "A2", "Romantic/Couple Life"],
+  ["amoureux", "in love (m.)", "adj.", "f. amoureuse", "ah-moo-ruh", "Ils sont toujours aussi amoureux.", "They are still just as in love.", "A2", "Romantic/Couple Life"],
+  ["embrasser", "to kiss / to hug", "verb", "reg. -er", "ahm-brah-say", "Il l'embrasse avant de partir.", "He kisses her before leaving.", "A2", "Romantic/Couple Life"],
+  ["se disputer", "to argue", "verb", "reflexive", "suh dees-poo-tay", "On ne se dispute presque jamais.", "We almost never argue.", "B1", "Romantic/Couple Life"],
+  ["se réconcilier", "to make up / reconcile", "verb", "reflexive", "suh ray-kohn-see-lyay", "Il est important de savoir se réconcilier.", "It is important to know how to make up.", "B2", "Romantic/Couple Life"],
+  ["manquer à", "to miss (someone)", "verb", "reg. -er", "mahn-kay ah", "Tu me manques beaucoup.", "I miss you very much.", "A2", "Romantic/Couple Life"],
+  ["comprendre", "to understand", "verb", "irr.", "kohm-prahn-druh", "Essaie de me comprendre.", "Try to understand me.", "A1", "Romantic/Couple Life"],
+  ["écouter", "to listen to", "verb", "reg. -er", "ay-koo-tay", "Merci de m'écouter patiemment.", "Thank you for listening to me patiently.", "A1", "Romantic/Couple Life"],
+  ["partager", "to share", "verb", "reg. -er", "par-tah-zhay", "Nous partageons les tâches ménagères.", "We share the household chores.", "A2", "Romantic/Couple Life"],
+  ["prendre soin de", "to take care of", "phrase", "—", "prahn-druh swan duh", "Prends bien soin de toi.", "Take good care of yourself.", "A2", "Romantic/Couple Life"],
+  ["la tendresse", "tenderness / affection", "noun", "f.", "lah tahn-drehs", "Il lui parle avec tendresse.", "He speaks to her with tenderness.", "B2", "Romantic/Couple Life"],
+  ["la complicité", "deep bond / closeness", "noun", "f.", "lah kohm-plee-see-tay", "Ils ont une belle complicité.", "They share a wonderful bond.", "B2", "Romantic/Couple Life"],
+  ["le compromis", "compromise", "noun", "m. / inv.", "luh kohm-pro-mee", "Dans un couple, il faut des compromis.", "In a couple, you need compromises.", "B1", "Romantic/Couple Life"],
+  ["fidèle", "faithful / loyal", "adj.", "inv. s.", "fee-dehl", "Un ami fidèle est rare.", "A loyal friend is rare.", "B1", "Romantic/Couple Life"],
+  ["jaloux", "jealous (m.)", "adj.", "f. jalouse", "zhah-loo", "Ne sois pas jaloux sans raison.", "Don't be jealous for no reason.", "B1", "Romantic/Couple Life"],
+  ["emménager", "to move in", "verb", "reg. -er", "ahm-may-nah-zhay", "Nous allons emménager ensemble.", "We are going to move in together.", "B1", "Romantic/Couple Life"],
+  ["le dîner aux chandelles", "candlelight dinner", "phrase", "m.", "luh dee-nay oh shahn-dehl", "Il a préparé un dîner aux chandelles.", "He prepared a candlelight dinner.", "B1", "Romantic/Couple Life"],
+  ["tenir à", "to care deeply about", "verb", "irr.", "tuh-neer ah", "Je tiens vraiment à toi.", "I really care about you.", "B1", "Romantic/Couple Life"],
+
+  // --- FOOD & COOKING (28) ---
+  ["l'eau", "water", "noun", "f. / les eaux", "loh", "Je voudrais un verre d'eau.", "I would like a glass of water.", "A1", "Food & Cooking"],
+  ["le pain", "bread", "noun", "m. / les pains", "luh pan", "Je vais acheter du pain frais.", "I'm going to buy fresh bread.", "A1", "Food & Cooking"],
+  ["le fromage", "cheese", "noun", "m. / les fromages", "luh fro-mahzh", "La France a beaucoup de fromages.", "France has a lot of cheeses.", "A1", "Food & Cooking"],
+  ["le lait", "milk", "noun", "m.", "luh leh", "Tu prends du lait dans ton café ?", "Do you take milk in your coffee?", "A1", "Food & Cooking"],
+  ["le café", "coffee / café", "noun", "m. / les cafés", "luh kah-fay", "Un café allongé, s'il vous plaît.", "A long black coffee, please.", "A1", "Food & Cooking"],
+  ["le thé", "tea", "noun", "m. / les thés", "luh tay", "J'aime le thé vert.", "I like green tea.", "A1", "Food & Cooking"],
+  ["la pomme", "apple", "noun", "f. / les pommes", "lah pohm", "Je mange une pomme au goûter.", "I eat an apple as a snack.", "A1", "Food & Cooking"],
+  ["le légume", "vegetable", "noun", "m. / les légumes", "luh lay-goom", "Il faut manger des légumes.", "You should eat vegetables.", "A1", "Food & Cooking"],
+  ["la viande", "meat", "noun", "f. / les viandes", "lah vyahnd", "Je ne mange pas de viande.", "I don't eat meat.", "A1", "Food & Cooking"],
+  ["le poisson", "fish", "noun", "m. / les poissons", "luh pwah-sohn", "Le poisson est très frais.", "The fish is very fresh.", "A1", "Food & Cooking"],
+  ["le riz", "rice", "noun", "m.", "luh ree", "Je prépare du riz aux épices.", "I am making spiced rice.", "A1", "Food & Cooking"],
+  ["les pâtes", "pasta", "noun", "f. pl.", "lay paht", "Les enfants adorent les pâtes.", "Children love pasta.", "A1", "Food & Cooking"],
+  ["l'œuf", "egg", "noun", "m. / les œufs", "luhf (pl. luh)", "J'ai acheté six œufs.", "I bought six eggs.", "A1", "Food & Cooking"],
+  ["le sucre", "sugar", "noun", "m.", "luh soo-kruh", "Sans sucre pour moi, merci.", "No sugar for me, thanks.", "A1", "Food & Cooking"],
+  ["le sel", "salt", "noun", "m.", "luh sehl", "Passe-moi le sel, s'il te plaît.", "Pass me the salt, please.", "A1", "Food & Cooking"],
+  ["le petit-déjeuner", "breakfast", "noun", "m.", "luh puh-tee day-zhuh-nay", "Le petit-déjeuner est prêt.", "Breakfast is ready.", "A1", "Food & Cooking"],
+  ["le déjeuner", "lunch", "noun", "m.", "luh day-zhuh-nay", "On se retrouve pour le déjeuner ?", "Shall we meet for lunch?", "A1", "Food & Cooking"],
+  ["le dîner", "dinner", "noun", "m.", "luh dee-nay", "Le dîner est à vingt heures.", "Dinner is at 8 pm.", "A1", "Food & Cooking"],
+  ["cuisiner", "to cook", "verb", "reg. -er", "kwee-zee-nay", "J'adore cuisiner le dimanche.", "I love cooking on Sundays.", "A1", "Food & Cooking"],
+  ["commander", "to order", "verb", "reg. -er", "ko-mahn-day", "Êtes-vous prêt à commander ?", "Are you ready to order?", "A2", "Food & Cooking"],
+  ["l'addition", "the bill / check", "noun", "f. / les additions", "lah-dee-syohn", "L'addition, s'il vous plaît.", "The bill, please.", "A2", "Food & Cooking"],
+  ["la recette", "recipe", "noun", "f. / les recettes", "lah ruh-seht", "Peux-tu me donner ta recette ?", "Can you give me your recipe?", "A2", "Food & Cooking"],
+  ["épicé", "spicy", "adj.", "f. épicée", "ay-pee-say", "Ce plat est un peu épicé.", "This dish is a bit spicy.", "A2", "Food & Cooking"],
+  ["savoureux", "tasty / flavorful", "adj.", "f. savoureuse", "sah-voo-ruh", "Cette sauce est vraiment savoureuse.", "This sauce is really flavorful.", "B1", "Food & Cooking"],
+  ["déguster", "to taste / savor", "verb", "reg. -er", "day-goos-tay", "Nous allons déguster des spécialités.", "We are going to taste local specialties.", "B1", "Food & Cooking"],
+  ["l'ingrédient", "ingredient", "noun", "m. / les ingrédients", "lan-gray-dyahn", "Il manque un ingrédient.", "One ingredient is missing.", "A2", "Food & Cooking"],
+  ["mélanger", "to mix", "verb", "reg. -er", "may-lahn-zhay", "Mélangez la farine et les œufs.", "Mix the flour and the eggs.", "A2", "Food & Cooking"],
+  ["végétarien", "vegetarian", "adj./noun", "f. végétarienne", "vay-zhay-tah-ryan", "Avez-vous un plat végétarien ?", "Do you have a vegetarian dish?", "A2", "Food & Cooking"],
+
+  // --- TRAVEL & TRANSPORT (26) ---
+  ["le train", "train", "noun", "m. / les trains", "luh tran", "Le train arrive sur le quai deux.", "The train arrives on platform two.", "A1", "Travel & Transport"],
+  ["la gare", "train station", "noun", "f. / les gares", "lah gar", "La gare est à dix minutes à pied.", "The station is a ten-minute walk.", "A1", "Travel & Transport"],
+  ["l'avion", "airplane", "noun", "m. / les avions", "lah-vyohn", "Mon avion décolle à midi.", "My plane takes off at noon.", "A1", "Travel & Transport"],
+  ["l'aéroport", "airport", "noun", "m. / les aéroports", "lah-ay-ro-por", "Nous devons aller à l'aéroport.", "We have to go to the airport.", "A1", "Travel & Transport"],
+  ["le métro", "subway / metro", "noun", "m. / les métros", "luh may-tro", "Je prends le métro ligne quatre.", "I take metro line four.", "A1", "Travel & Transport"],
+  ["le billet", "ticket", "noun", "m. / les billets", "luh bee-yeh", "J'ai réservé mon billet en ligne.", "I booked my ticket online.", "A1", "Travel & Transport"],
+  ["la voiture", "car", "noun", "f. / les voitures", "lah vwah-toor", "Nous voyageons en voiture.", "We are traveling by car.", "A1", "Travel & Transport"],
+  ["le vélo", "bicycle", "noun", "m. / les vélos", "luh vay-lo", "Il fait du vélo tous les matins.", "He rides a bike every morning.", "A1", "Travel & Transport"],
+  ["l'hôtel", "hotel", "noun", "m. / les hôtels", "lo-tehl", "L'hôtel est près du centre.", "The hotel is near the center.", "A1", "Travel & Transport"],
+  ["le passeport", "passport", "noun", "m. / les passeports", "luh pahs-por", "N'oubliez pas votre passeport.", "Don't forget your passport.", "A1", "Travel & Transport"],
+  ["la valise", "suitcase", "noun", "f. / les valises", "lah vah-leez", "Ma valise est très lourde.", "My suitcase is very heavy.", "A1", "Travel & Transport"],
+  ["la carte", "map / card", "noun", "f. / les cartes", "lah kart", "Je regarde la carte de la ville.", "I am looking at the city map.", "A1", "Travel & Transport"],
+  ["à gauche", "to the left", "adv.", "—", "ah gohsh", "Tournez à gauche au feu.", "Turn left at the light.", "A1", "Travel & Transport"],
+  ["à droite", "to the right", "adv.", "—", "ah drwaht", "La pharmacie est à droite.", "The pharmacy is on the right.", "A1", "Travel & Transport"],
+  ["tout droit", "straight ahead", "adv.", "—", "too drwah", "Continuez tout droit.", "Continue straight ahead.", "A1", "Travel & Transport"],
+  ["réserver", "to book / reserve", "verb", "reg. -er", "ray-zehr-vay", "Je voudrais réserver une chambre.", "I would like to book a room.", "A2", "Travel & Transport"],
+  ["le départ", "departure", "noun", "m. / les départs", "luh day-par", "Le départ est prévu à huit heures.", "Departure is scheduled for 8 am.", "A2", "Travel & Transport"],
+  ["l'arrivée", "arrival", "noun", "f. / les arrivées", "lah-ree-vay", "Quelle est l'heure d'arrivée ?", "What is the arrival time?", "A2", "Travel & Transport"],
+  ["le retard", "delay", "noun", "m. / les retards", "luh ruh-tar", "Le train a vingt minutes de retard.", "The train is twenty minutes late.", "A2", "Travel & Transport"],
+  ["la correspondance", "transfer / connection", "noun", "f. / les correspondances", "lah ko-rehs-pohn-dahns", "J'ai une correspondance à Lyon.", "I have a connection in Lyon.", "B1", "Travel & Transport"],
+  ["l'aller-retour", "round-trip ticket", "noun", "m. / des allers-retours", "lah-lay ruh-toor", "Un aller-retour pour Paris.", "A round-trip ticket to Paris.", "A2", "Travel & Transport"],
+  ["la douane", "customs", "noun", "f.", "lah dwahn", "Il faut passer par la douane.", "We have to go through customs.", "B1", "Travel & Transport"],
+  ["le séjour", "stay / trip", "noun", "m. / les séjours", "luh say-zhoor", "Bon séjour en France !", "Have a nice stay in France!", "A2", "Travel & Transport"],
+  ["se perdre", "to get lost", "verb", "reflexive", "suh pehr-druh", "Nous nous sommes perdus dans le quartier.", "We got lost in the neighborhood.", "A2", "Travel & Transport"],
+  ["l'itinéraire", "itinerary / route", "noun", "m. / les itinéraires", "lee-tee-nay-rehr", "Quel est le meilleur itinéraire ?", "What is the best route?", "B1", "Travel & Transport"],
+  ["dépaysant", "giving a change of scenery", "adj.", "f. dépaysante", "day-pay-ee-zahn", "Ce voyage était vraiment dépaysant.", "This trip was a real change of scenery.", "B2", "Travel & Transport"],
+
+  // --- SHOPPING & COMMERCE (24) ---
+  ["le magasin", "shop / store", "noun", "m. / les magasins", "luh mah-gah-zan", "Le magasin ferme à vingt heures.", "The store closes at 8 pm.", "A1", "Shopping"],
+  ["le supermarché", "supermarket", "noun", "m. / les supermarchés", "luh soo-pehr-mar-shay", "Je vais au supermarché.", "I'm going to the supermarket.", "A1", "Shopping"],
+  ["le marché", "market", "noun", "m. / les marchés", "luh mar-shay", "Le marché a lieu le samedi.", "The market takes place on Saturday.", "A1", "Shopping"],
+  ["le prix", "price", "noun", "m. / inv.", "luh pree", "Quel est le prix de ce manteau ?", "What is the price of this coat?", "A1", "Shopping"],
+  ["l'argent", "money / silver", "noun", "m.", "lar-zhahn", "Je n'ai pas assez d'argent liquide.", "I don't have enough cash.", "A1", "Shopping"],
+  ["la carte bancaire", "bank card", "noun", "f. / les cartes bancaires", "lah kart bahn-kehr", "Je paie par carte bancaire.", "I pay by card.", "A1", "Shopping"],
+  ["payer", "to pay", "verb", "reg. -er", "peh-yay", "Où est-ce que je peux payer ?", "Where can I pay?", "A1", "Shopping"],
+  ["acheter", "to buy", "verb", "reg. -er", "ahsh-tay", "Je veux acheter un cadeau.", "I want to buy a gift.", "A1", "Shopping"],
+  ["vendre", "to sell", "verb", "reg. -re", "vahn-druh", "Ils vendent des produits locaux.", "They sell local products.", "A2", "Shopping"],
+  ["cher", "expensive / dear", "adj.", "f. chère", "shehr", "C'est trop cher pour moi.", "It's too expensive for me.", "A1", "Shopping"],
+  ["bon marché", "cheap / inexpensive", "adj.", "inv.", "bohn mar-shay", "Ce restaurant est bon marché.", "This restaurant is inexpensive.", "A2", "Shopping"],
+  ["la taille", "size (clothes)", "noun", "f. / les tailles", "lah tahy", "Avez-vous la taille M ?", "Do you have size M?", "A2", "Shopping"],
+  ["essayer", "to try on / to try", "verb", "reg. -er", "eh-seh-yay", "Puis-je essayer cette veste ?", "Can I try on this jacket?", "A2", "Shopping"],
+  ["les soldes", "sales / discounts", "noun", "m. pl.", "lay sohld", "Les soldes commencent demain.", "The sales start tomorrow.", "A2", "Shopping"],
+  ["la réduction", "discount", "noun", "f. / les réductions", "lah ray-dook-syohn", "Il y a une réduction de vingt pour cent.", "There is a 20% discount.", "A2", "Shopping"],
+  ["le ticket de caisse", "receipt", "noun", "m. / les tickets", "luh tee-keh duh kehs", "Gardez votre ticket de caisse.", "Keep your receipt.", "A2", "Shopping"],
+  ["la livraison", "delivery", "noun", "f. / les livraisons", "lah lee-vreh-zohn", "La livraison est gratuite.", "Delivery is free.", "B1", "Shopping"],
+  ["rembourser", "to refund", "verb", "reg. -er", "rahm-boor-say", "Pouvez-vous me rembourser ?", "Can you refund me?", "B1", "Shopping"],
+  ["le client", "customer", "noun", "m. / les clients", "luh klee-ahn", "Le client attend à la caisse.", "The customer is waiting at the register.", "A2", "Shopping"],
+  ["la caisse", "checkout / cash register", "noun", "f. / les caisses", "lah kehs", "La caisse est au fond.", "The checkout is at the back.", "A2", "Shopping"],
+  ["le sac", "bag", "noun", "m. / les sacs", "luh sahk", "Voulez-vous un sac ?", "Do you want a bag?", "A1", "Shopping"],
+  ["choisir", "to choose", "verb", "reg. -ir", "shwah-zeer", "Je n'arrive pas à choisir.", "I can't choose.", "A1", "Shopping"],
+  ["la garantie", "warranty", "noun", "f. / les garanties", "lah gah-rahn-tee", "L'appareil a deux ans de garantie.", "The device has a two-year warranty.", "B1", "Shopping"],
+  ["abordable", "affordable", "adj.", "inv. s.", "ah-bor-dahbl", "Le loyer reste abordable.", "The rent remains affordable.", "B2", "Shopping"],
+
+  // --- WORK & EDUCATION (26) ---
+  ["le travail", "work / job", "noun", "m. / les travaux", "luh trah-vahy", "J'aime beaucoup mon travail.", "I really like my job.", "A1", "Work & Education"],
+  ["travailler", "to work", "verb", "reg. -er", "trah-vah-yay", "Je travaille dans un bureau.", "I work in an office.", "A1", "Work & Education"],
+  ["l'école", "school", "noun", "f. / les écoles", "lay-kohl", "L'école ouvre à huit heures.", "School opens at 8 am.", "A1", "Work & Education"],
+  ["l'université", "university", "noun", "f. / les universités", "loo-nee-vehr-see-tay", "Elle étudie à l'université.", "She studies at the university.", "A1", "Work & Education"],
+  ["étudier", "to study", "verb", "reg. -er", "ay-too-dyay", "J'étudie le français chaque soir.", "I study French every evening.", "A1", "Work & Education"],
+  ["le cours", "class / course", "noun", "m. / inv.", "luh koor", "Le cours commence bientôt.", "The class starts soon.", "A1", "Work & Education"],
+  ["le professeur", "teacher / professor", "noun", "m. / les professeurs", "luh pro-feh-suhr", "Le professeur explique clairement.", "The teacher explains clearly.", "A1", "Work & Education"],
+  ["l'étudiant", "student", "noun", "m. / les étudiants", "lay-too-dyahn", "Les étudiants préparent l'examen.", "The students are preparing for the exam.", "A1", "Work & Education"],
+  ["le bureau", "office / desk", "noun", "m. / les bureaux", "luh boo-ro", "Je range mon bureau.", "I am tidying my desk.", "A1", "Work & Education"],
+  ["le collègue", "colleague", "noun", "m./f. / les collègues", "luh ko-lehg", "Mes collègues sont très sympas.", "My colleagues are very nice.", "A2", "Work & Education"],
+  ["la réunion", "meeting", "noun", "f. / les réunions", "lah ray-oo-nyohn", "Nous avons une réunion à dix heures.", "We have a meeting at ten.", "A2", "Work & Education"],
+  ["le patron", "boss", "noun", "m. / les patrons", "luh pah-trohn", "Mon patron est en déplacement.", "My boss is on a business trip.", "A2", "Work & Education"],
+  ["le salaire", "salary", "noun", "m. / les salaires", "luh sah-lehr", "Ils négocient le salaire.", "They are negotiating the salary.", "B1", "Work & Education"],
+  ["le CV", "resume / CV", "noun", "m.", "luh say-vay", "J'ai mis à jour mon CV.", "I updated my resume.", "B1", "Work & Education"],
+  ["l'entretien", "interview", "noun", "m. / les entretiens", "lahn-truh-tyan", "J'ai un entretien d'embauche.", "I have a job interview.", "B1", "Work & Education"],
+  ["l'entreprise", "company", "noun", "f. / les entreprises", "lahn-truh-preez", "C'est une grande entreprise.", "It is a large company.", "A2", "Work & Education"],
+  ["le projet", "project", "noun", "m. / les projets", "luh pro-zheh", "Nous finissons le projet vendredi.", "We are finishing the project on Friday.", "A2", "Work & Education"],
+  ["le télétravail", "remote work", "noun", "m.", "luh tay-lay-trah-vahy", "Je fais du télétravail le mardi.", "I work remotely on Tuesdays.", "B1", "Work & Education"],
+  ["l'examen", "exam", "noun", "m. / les examens", "lehg-zah-man", "Bonne chance pour ton examen !", "Good luck for your exam!", "A2", "Work & Education"],
+  ["réussir", "to succeed / pass", "verb", "reg. -ir", "ray-oo-seer", "Elle a réussi son diplôme.", "She passed her degree.", "A2", "Work & Education"],
+  ["échouer", "to fail", "verb", "reg. -er", "ay-shway", "On apprend même quand on échoue.", "We learn even when we fail.", "B1", "Work & Education"],
+  ["la compétence", "skill", "noun", "f. / les compétences", "lah kohm-pay-tahns", "C'est une compétence recherchée.", "It is a sought-after skill.", "B1", "Work & Education"],
+  ["la carrière", "career", "noun", "f. / les carrières", "lah kah-ryehr", "Elle veut faire carrière en finance.", "She wants to build a career in finance.", "B1", "Work & Education"],
+  ["l'objectif", "goal / objective", "noun", "m. / les objectifs", "lohb-zhehk-teef", "Mon objectif est le niveau B1.", "My goal is level B1.", "A2", "Work & Education"],
+  ["le délai", "deadline / timeframe", "noun", "m. / les délais", "luh day-leh", "Il faut respecter le délai.", "We must meet the deadline.", "B2", "Work & Education"],
+  ["améliorer", "to improve", "verb", "reg. -er", "ah-may-lyo-ray", "Je veux améliorer mon accent.", "I want to improve my accent.", "A2", "Work & Education"],
+
+  // --- HEALTH (24) ---
+  ["la santé", "health", "noun", "f.", "lah sahn-tay", "La santé est le plus important.", "Health is the most important thing.", "A1", "Health"],
+  ["le médecin", "doctor", "noun", "m. / les médecins", "luh mehd-san", "Je dois voir le médecin.", "I need to see the doctor.", "A1", "Health"],
+  ["l'hôpital", "hospital", "noun", "m. / les hôpitaux", "lo-pee-tahl", "L'hôpital est près d'ici.", "The hospital is near here.", "A1", "Health"],
+  ["la pharmacie", "pharmacy", "noun", "f. / les pharmacies", "lah far-mah-see", "Je vais à la pharmacie.", "I am going to the pharmacy.", "A1", "Health"],
+  ["le médicament", "medicine / drug", "noun", "m. / les médicaments", "luh may-dee-kah-mahn", "Prenez ce médicament deux fois.", "Take this medicine twice.", "A2", "Health"],
+  ["malade", "sick / ill", "adj.", "inv. s.", "mah-lahd", "Je me sens un peu malade.", "I feel a bit sick.", "A1", "Health"],
+  ["fatigué", "tired", "adj.", "f. fatiguée", "fah-tee-gay", "Je suis très fatigué ce soir.", "I am very tired tonight.", "A1", "Health"],
+  ["la tête", "head", "noun", "f. / les têtes", "lah teht", "J'ai mal à la tête.", "I have a headache.", "A1", "Health"],
+  ["le ventre", "stomach / belly", "noun", "m. / les ventres", "luh vahn-truh", "Il a mal au ventre.", "He has a stomachache.", "A2", "Health"],
+  ["le dos", "back", "noun", "m. / inv.", "luh doh", "J'ai mal au dos depuis hier.", "My back has hurt since yesterday.", "A2", "Health"],
+  ["la fièvre", "fever", "noun", "f.", "lah fyeh-vruh", "L'enfant a un peu de fièvre.", "The child has a slight fever.", "A2", "Health"],
+  ["le rhume", "cold (illness)", "noun", "m. / les rhumes", "luh room", "J'ai attrapé un rhume.", "I caught a cold.", "A2", "Health"],
+  ["la toux", "cough", "noun", "f.", "lah too", "Cette toux est gênante.", "This cough is annoying.", "A2", "Health"],
+  ["l'ordonnance", "prescription", "noun", "f. / les ordonnances", "lor-do-nahns", "Le médecin a signé l'ordonnance.", "The doctor signed the prescription.", "B1", "Health"],
+  ["la douleur", "pain", "noun", "f. / les douleurs", "lah doo-luhr", "La douleur a disparu.", "The pain has disappeared.", "B1", "Health"],
+  ["se reposer", "to rest", "verb", "reflexive", "suh ruh-po-zay", "Tu devrais te reposer.", "You should rest.", "A2", "Health"],
+  ["guérir", "to heal / recover", "verb", "reg. -ir", "gay-reer", "Tu vas vite guérir.", "You will recover quickly.", "B1", "Health"],
+  ["l'urgence", "emergency", "noun", "f. / les urgences", "loor-zhahns", "En cas d'urgence, appelez le quinze.", "In case of emergency, call 15.", "B1", "Health"],
+  ["le dentiste", "dentist", "noun", "m./f. / les dentistes", "luh dahn-teest", "J'ai rendez-vous chez le dentiste.", "I have a dentist appointment.", "A2", "Health"],
+  ["respirer", "to breathe", "verb", "reg. -er", "rehs-pee-ray", "Respirez profondément.", "Breathe deeply.", "A2", "Health"],
+  ["le sommeil", "sleep", "noun", "m.", "luh so-mehy", "Un bon sommeil aide à apprendre.", "Good sleep helps learning.", "B1", "Health"],
+  ["le stress", "stress", "noun", "m.", "luh strehs", "Le sport réduit le stress.", "Exercise reduces stress.", "A2", "Health"],
+  ["équilibré", "balanced", "adj.", "f. équilibrée", "ay-kee-lee-bray", "Elle a une alimentation équilibrée.", "She has a balanced diet.", "B1", "Health"],
+  ["allergique", "allergic", "adj.", "inv. s.", "ah-lehr-zheek", "Je suis allergique au pollen.", "I am allergic to pollen.", "B1", "Health"],
+
+  // --- FRENCH ADMINISTRATION & PAPERWORK (20) ---
+  ["la mairie", "town hall", "noun", "f. / les mairies", "lah meh-ree", "Il faut aller à la mairie.", "You need to go to the town hall.", "A2", "Administration"],
+  ["la préfecture", "prefecture (govt office)", "noun", "f. / les préfectures", "lah pray-fehk-toor", "J'ai rendez-vous à la préfecture.", "I have an appointment at the prefecture.", "B1", "Administration"],
+  ["le formulaire", "form", "noun", "m. / les formulaires", "luh for-moo-lehr", "Remplissez ce formulaire.", "Fill out this form.", "A2", "Administration"],
+  ["le document", "document", "noun", "m. / les documents", "luh do-koo-mahn", "Apportez tous les documents.", "Bring all the documents.", "A2", "Administration"],
+  ["la signature", "signature", "noun", "f. / les signatures", "lah see-nyah-toor", "Il manque votre signature ici.", "Your signature is missing here.", "A2", "Administration"],
+  ["le contrat", "contract", "noun", "m. / les contrats", "luh kohn-trah", "Lisez bien le contrat avant.", "Read the contract carefully first.", "B1", "Administration"],
+  ["la carte d'identité", "ID card", "noun", "f.", "lah kart dee-dahn-tee-tay", "Votre carte d'identité, s'il vous plaît.", "Your ID card, please.", "A2", "Administration"],
+  ["le titre de séjour", "residence permit", "noun", "m.", "luh tee-truh duh say-zhoor", "Je renouvelle mon titre de séjour.", "I am renewing my residence permit.", "B1", "Administration"],
+  ["le justificatif", "proof / supporting doc", "noun", "m. / les justificatifs", "luh zhoos-tee-fee-kah-teef", "Un justificatif de domicile est requis.", "Proof of address is required.", "B1", "Administration"],
+  ["la facture", "bill / invoice", "noun", "f. / les factures", "lah fahk-toor", "J'ai payé la facture d'électricité.", "I paid the electricity bill.", "A2", "Administration"],
+  ["l'assurance", "insurance", "noun", "f. / les assurances", "lah-soo-rahns", "L'assurance habitation est obligatoire.", "Home insurance is mandatory.", "B1", "Administration"],
+  ["les impôts", "taxes", "noun", "m. pl.", "lay zan-poh", "Je déclare mes impôts en mai.", "I file my taxes in May.", "B1", "Administration"],
+  ["la banque", "bank", "noun", "f. / les banques", "lah bahnk", "Je veux ouvrir un compte en banque.", "I want to open a bank account.", "A1", "Administration"],
+  ["le compte", "account", "noun", "m. / les comptes", "luh kohnt", "Mon compte est vérifié.", "My account is verified.", "A2", "Administration"],
+  ["remplir", "to fill out", "verb", "reg. -ir", "rahm-pleer", "Aidez-moi à remplir ce dossier.", "Help me fill out this file.", "A2", "Administration"],
+  ["signer", "to sign", "verb", "reg. -er", "see-nyay", "Vous devez signer en bas.", "You must sign at the bottom.", "A2", "Administration"],
+  ["renouveler", "to renew", "verb", "reg. -er", "ruh-noov-lay", "Il faut renouveler ce document.", "This document must be renewed.", "B1", "Administration"],
+  ["la démarche", "administrative step", "noun", "f. / les démarches", "lah day-marsh", "Les démarches prennent du temps.", "The paperwork takes time.", "B2", "Administration"],
+  ["le dossier", "file / application", "noun", "m. / les dossiers", "luh do-syay", "Votre dossier est complet.", "Your application is complete.", "B1", "Administration"],
+  ["le délai", "processing time", "noun", "m.", "luh day-leh", "Le délai est de deux semaines.", "The processing time is two weeks.", "B1", "Administration"],
+
+  // --- HOUSING (22) ---
+  ["la maison", "house", "noun", "f. / les maisons", "lah meh-zohn", "La maison a un petit jardin.", "The house has a small garden.", "A1", "Housing"],
+  ["l'appartement", "apartment", "noun", "m. / les appartements", "lah-par-tuh-mahn", "Notre appartement est lumineux.", "Our apartment is bright.", "A1", "Housing"],
+  ["la chambre", "bedroom", "noun", "f. / les chambres", "lah shahm-bruh", "La chambre donne sur la cour.", "The bedroom overlooks the courtyard.", "A1", "Housing"],
+  ["la cuisine", "kitchen", "noun", "f. / les cuisines", "lah kwee-zeen", "La cuisine est bien équipée.", "The kitchen is well equipped.", "A1", "Housing"],
+  ["le salon", "living room", "noun", "m. / les salons", "luh sah-lohn", "On se détend dans le salon.", "We relax in the living room.", "A1", "Housing"],
+  ["la salle de bain", "bathroom", "noun", "f.", "lah sahl duh ban", "La salle de bain est au bout du couloir.", "The bathroom is at the end of the hall.", "A1", "Housing"],
+  ["le loyer", "rent", "noun", "m. / les loyers", "luh lwah-yay", "Le loyer est payé le premier.", "Rent is paid on the first.", "A2", "Housing"],
+  ["le propriétaire", "landlord / owner", "noun", "m./f.", "luh pro-pree-ay-tehr", "Le propriétaire est très réactif.", "The landlord is very responsive.", "B1", "Housing"],
+  ["le locataire", "tenant", "noun", "m./f.", "luh lo-kah-tehr", "Le locataire a signé le bail.", "The tenant signed the lease.", "B1", "Housing"],
+  ["le bail", "lease", "noun", "m. / les baux", "luh bahy", "Le bail dure trois ans.", "The lease lasts three years.", "B2", "Housing"],
+  ["le quartier", "neighborhood", "noun", "m. / les quartiers", "luh kar-tyay", "C'est un quartier calme.", "It is a quiet neighborhood.", "A2", "Housing"],
+  ["la clé", "key", "noun", "f. / les clés", "lah klay", "J'ai laissé ma clé à l'intérieur.", "I left my key inside.", "A1", "Housing"],
+  ["l'ascenseur", "elevator", "noun", "m. / les ascenseurs", "lah-sahn-suhr", "L'ascenseur est en panne.", "The elevator is out of order.", "A2", "Housing"],
+  ["l'étage", "floor / story", "noun", "m. / les étages", "lay-tahzh", "J'habite au troisième étage.", "I live on the third floor.", "A2", "Housing"],
+  ["le chauffage", "heating", "noun", "m.", "luh shoh-fahzh", "Le chauffage fonctionne bien.", "The heating works well.", "A2", "Housing"],
+  ["meublé", "furnished", "adj.", "f. meublée", "muh-blay", "Nous cherchons un studio meublé.", "We are looking for a furnished studio.", "B1", "Housing"],
+  ["déménager", "to move out / relocate", "verb", "reg. -er", "day-may-nah-zhay", "Ils déménagent le mois prochain.", "They are moving next month.", "A2", "Housing"],
+  ["nettoyer", "to clean", "verb", "reg. -er", "neh-twah-yay", "Il faut nettoyer la table.", "We need to clean the table.", "A2", "Housing"],
+  ["le meuble", "piece of furniture", "noun", "m. / les meubles", "luh muhbl", "Nous avons acheté un nouveau meuble.", "We bought a new piece of furniture.", "A2", "Housing"],
+  ["la fenêtre", "window", "noun", "f. / les fenêtres", "lah fuh-neh-truh", "Ouvre la fenêtre, il fait chaud.", "Open the window, it's hot.", "A1", "Housing"],
+  ["la porte", "door", "noun", "f. / les portes", "lah port", "Fermez la porte, s'il vous plaît.", "Close the door, please.", "A1", "Housing"],
+  ["le jardin", "garden", "noun", "m. / les jardins", "luh zhar-dan", "Ils plantent des fleurs dans le jardin.", "They plant flowers in the garden.", "A1", "Housing"],
+
+  // --- EMOTIONS & FEELINGS (22) ---
+  ["heureux", "happy", "adj.", "f. heureuse", "uh-ruh", "Je suis très heureux de te voir.", "I am very happy to see you.", "A1", "Emotions"],
+  ["triste", "sad", "adj.", "inv. s.", "treest", "Pourquoi es-tu triste ?", "Why are you sad?", "A1", "Emotions"],
+  ["content", "glad / pleased", "adj.", "f. contente", "kohn-tahn", "Je suis content du résultat.", "I am pleased with the result.", "A1", "Emotions"],
+  ["en colère", "angry", "phrase", "—", "ahn ko-lehr", "Il est en colère contre moi.", "He is angry with me.", "A2", "Emotions"],
+  ["inquiet", "worried", "adj.", "f. inquiète", "an-kyeh", "Ne sois pas inquiet.", "Don't be worried.", "A2", "Emotions"],
+  ["surpris", "surprised", "adj.", "f. surprise", "soor-pree", "J'étais vraiment surpris.", "I was really surprised.", "A2", "Emotions"],
+  ["fier", "proud", "adj.", "f. fière", "fyehr", "Je suis fier de tes progrès.", "I am proud of your progress.", "A2", "Emotions"],
+  ["soulagé", "relieved", "adj.", "f. soulagée", "soo-lah-zhay", "Elle est soulagée que tout aille bien.", "She is relieved that everything is fine.", "B1", "Emotions"],
+  ["déçu", "disappointed", "adj.", "f. déçue", "day-soo", "Il est un peu déçu.", "He is a bit disappointed.", "B1", "Emotions"],
+  ["motivé", "motivated", "adj.", "f. motivée", "mo-tee-vay", "Je me sens très motivé aujourd'hui.", "I feel very motivated today.", "A2", "Emotions"],
+  ["la peur", "fear", "noun", "f.", "lah puhr", "N'aie pas peur de faire des erreurs.", "Don't be afraid to make mistakes.", "A2", "Emotions"],
+  ["la joie", "joy", "noun", "f.", "lah zhwah", "C'est une grande joie.", "It is a great joy.", "A2", "Emotions"],
+  ["l'espoir", "hope", "noun", "m.", "lehs-pwahr", "Gardez espoir !", "Keep hope!", "B1", "Emotions"],
+  ["la patience", "patience", "noun", "f.", "lah pah-syahns", "Apprendre une langue demande de la patience.", "Learning a language requires patience.", "A2", "Emotions"],
+  ["reconnaissant", "grateful", "adj.", "f. reconnaissante", "ruh-ko-neh-sahn", "Je te suis très reconnaissant.", "I am very grateful to you.", "B1", "Emotions"],
+  ["émouvant", "moving / touching", "adj.", "f. émouvante", "ay-moo-vahn", "Ce film est très émouvant.", "This movie is very moving.", "B1", "Emotions"],
+  ["anxieux", "anxious", "adj.", "f. anxieuse", "ahnk-syuh", "Elle se sent anxieuse avant l'oral.", "She feels anxious before the speaking test.", "B1", "Emotions"],
+  ["calme", "calm", "adj.", "inv. s.", "kahlm", "Reste calme et respire.", "Stay calm and breathe.", "A1", "Emotions"],
+  ["énervé", "annoyed / irritated", "adj.", "f. énervée", "ay-nehr-vay", "Il est énervé par le bruit.", "He is annoyed by the noise.", "B1", "Emotions"],
+  ["se sentir", "to feel", "verb", "reflexive", "suh sahn-teer", "Comment te sens-tu ?", "How do you feel?", "A2", "Emotions"],
+  ["sourire", "to smile", "verb", "irr.", "soo-reer", "Elle sourit toujours aux clients.", "She always smiles at customers.", "A2", "Emotions"],
+  ["pleurer", "to cry", "verb", "reg. -er", "pluh-ray", "Il ne faut pas pleurer.", "Don't cry.", "A2", "Emotions"],
+
+  // --- SOCIAL CONVERSATIONS (22) ---
+  ["discuter", "to chat / discuss", "verb", "reg. -er", "dees-koo-tay", "On peut discuter cinq minutes ?", "Can we chat for five minutes?", "A2", "Social Conversations"],
+  ["raconter", "to tell (a story)", "verb", "reg. -er", "rah-kohn-tay", "Raconte-moi ta journée.", "Tell me about your day.", "A2", "Social Conversations"],
+  ["proposer", "to suggest / offer", "verb", "reg. -er", "pro-po-zay", "Je propose qu'on sorte ce soir.", "I suggest we go out tonight.", "A2", "Social Conversations"],
+  ["accepter", "to accept", "verb", "reg. -er", "ahk-sehp-tay", "J'accepte votre invitation.", "I accept your invitation.", "A2", "Social Conversations"],
+  ["refuser", "to refuse / decline", "verb", "reg. -er", "ruh-foo-zay", "Je dois refuser poliment.", "I must politely decline.", "A2", "Social Conversations"],
+  ["l'avis", "opinion / view", "noun", "m. / inv.", "lah-vee", "À mon avis, c'est une bonne idée.", "In my opinion, it's a good idea.", "A2", "Social Conversations"],
+  ["d'accord", "okay / agreed", "phrase", "—", "dah-kor", "Je suis tout à fait d'accord.", "I completely agree.", "A1", "Social Conversations"],
+  ["en fait", "actually / in fact", "phrase", "—", "ahn feht", "En fait, je préfère le train.", "Actually, I prefer the train.", "A2", "Social Conversations"],
+  ["du coup", "so / as a result (colloq.)", "phrase", "—", "doo koo", "Il pleuvait, du coup on est restés.", "It was raining, so we stayed.", "B1", "Social Conversations"],
+  ["cependant", "however", "adv.", "—", "suh-pahn-dahn", "Cependant, il y a un problème.", "However, there is a problem.", "B1", "Social Conversations"],
+  ["par contre", "on the other hand", "phrase", "—", "par kohn-truh", "C'est cher, par contre la qualité est là.", "It's expensive, on the other hand the quality is there.", "B1", "Social Conversations"],
+  ["bref", "in short / anyway", "adv.", "—", "brehf", "Bref, on s'est bien amusés.", "Anyway, we had a great time.", "B1", "Social Conversations"],
+  ["inviter", "to invite", "verb", "reg. -er", "an-vee-tay", "Merci de nous inviter.", "Thank you for inviting us.", "A1", "Social Conversations"],
+  ["remercier", "to thank", "verb", "reg. -er", "ruh-mehr-syay", "Je veux vous remercier.", "I want to thank you.", "A2", "Social Conversations"],
+  ["s'excuser", "to apologize", "verb", "reflexive", "seks-koo-zay", "Je m'excuse pour le retard.", "I apologize for the delay.", "A2", "Social Conversations"],
+  ["féliciter", "to congratulate", "verb", "reg. -er", "fay-lee-see-tay", "Je vous félicite pour votre succès.", "Congratulations on your success.", "B1", "Social Conversations"],
+  ["le malentendu", "misunderstanding", "noun", "m. / les malentendus", "luh mah-lahn-tahn-doo", "Ce n'était qu'un malentendu.", "It was just a misunderstanding.", "B2", "Social Conversations"],
+  ["convaincre", "to convince", "verb", "irr.", "kohn-van-kruh", "Tu m'as convaincu !", "You convinced me!", "B2", "Social Conversations"],
+  ["argumenter", "to argue a point", "verb", "reg. -er", "ar-goo-mahn-tay", "Il sait bien argumenter.", "He knows how to argue his point well.", "B2", "Social Conversations"],
+  ["préciser", "to clarify / specify", "verb", "reg. -er", "pray-see-zay", "Pouvez-vous préciser votre pensée ?", "Could you clarify your thought?", "B2", "Social Conversations"],
+  ["la blague", "joke", "noun", "f. / les blagues", "lah blahg", "C'est une bonne blague !", "That's a good joke!", "A2", "Social Conversations"],
+  ["sympathique", "friendly / pleasant", "adj.", "inv. s.", "san-pah-teek", "L'ambiance est très sympathique.", "The atmosphere is very friendly.", "A2", "Social Conversations"],
+
+  // --- TECHNOLOGY & DIGITAL LIFE (20) ---
+  ["l'ordinateur", "computer", "noun", "m. / les ordinateurs", "lor-dee-nah-tuhr", "Mon ordinateur est rapide.", "My computer is fast.", "A1", "Technology"],
+  ["le téléphone", "phone", "noun", "m. / les téléphones", "luh tay-lay-fohn", "Mon téléphone n'a plus de batterie.", "My phone is out of battery.", "A1", "Technology"],
+  ["le mot de passe", "password", "noun", "m. / les mots de passe", "luh moh duh pahs", "J'ai oublié mon mot de passe.", "I forgot my password.", "A2", "Technology"],
+  ["le réseau", "network", "noun", "m. / les réseaux", "luh ray-zoh", "Il n'y a pas de réseau ici.", "There is no signal here.", "A2", "Technology"],
+  ["le site web", "website", "noun", "m. / les sites", "luh seet wehb", "Ce site web est très pratique.", "This website is very useful.", "A1", "Technology"],
+  ["l'application", "app", "noun", "f. / les applications", "lah-plee-kah-syohn", "J'utilise une application pour apprendre.", "I use an app to learn.", "A2", "Technology"],
+  ["télécharger", "to download", "verb", "reg. -er", "tay-lay-shar-zhay", "Je vais télécharger le fichier.", "I'm going to download the file.", "A2", "Technology"],
+  ["envoyer", "to send", "verb", "irr.", "ahn-vwah-yay", "Envoie-moi un message.", "Send me a message.", "A1", "Technology"],
+  ["partager", "to share (online)", "verb", "reg. -er", "par-tah-zhay", "Elle a partagé les photos.", "She shared the photos.", "A2", "Technology"],
+  ["la mise à jour", "update", "noun", "f. / les mises à jour", "lah meez ah zhoor", "La mise à jour est terminée.", "The update is finished.", "B1", "Technology"],
+  ["le fichier", "file", "noun", "m. / les fichiers", "luh fee-shyay", "Ouvrez le fichier PDF.", "Open the PDF file.", "A2", "Technology"],
+  ["l'écran", "screen", "noun", "m. / les écrans", "lay-krahn", "L'écran est trop lumineux.", "The screen is too bright.", "A2", "Technology"],
+  ["la batterie", "battery", "noun", "f. / les batteries", "lah bah-tree", "La batterie dure longtemps.", "The battery lasts a long time.", "A2", "Technology"],
+  ["brancher", "to plug in", "verb", "reg. -er", "brahn-shay", "Je dois brancher mon chargeur.", "I need to plug in my charger.", "B1", "Technology"],
+  ["supprimer", "to delete", "verb", "reg. -er", "soo-pree-may", "Ne supprime pas ce message.", "Don't delete this message.", "B1", "Technology"],
+  ["la confidentialité", "privacy", "noun", "f.", "lah kohn-fee-dahn-syah-lee-tay", "La confidentialité est essentielle.", "Privacy is essential.", "B2", "Technology"],
+  ["numérique", "digital", "adj.", "inv. s.", "noo-may-reek", "La vie numérique évolue vite.", "Digital life evolves quickly.", "B1", "Technology"],
+  ["sauvegarder", "to back up / save", "verb", "reg. -er", "sohv-gar-day", "Pense à sauvegarder ton travail.", "Remember to back up your work.", "B1", "Technology"],
+  ["l'intelligence artificielle", "artificial intelligence", "noun", "f.", "lan-teh-lee-zhahns", "L'intelligence artificielle transforme le travail.", "AI is transforming work.", "B2", "Technology"],
+  ["se connecter", "to log in / connect", "verb", "reflexive", "suh ko-nehk-tay", "Je n'arrive pas à me connecter.", "I can't log in.", "A2", "Technology"],
+
+  // --- WEATHER & ENVIRONMENT (18) ---
+  ["le temps", "weather / time", "noun", "m.", "luh tahn", "Quel temps fait-il demain ?", "What is the weather like tomorrow?", "A1", "Weather"],
+  ["le soleil", "sun", "noun", "m.", "luh so-lehy", "Le soleil brille aujourd'hui.", "The sun is shining today.", "A1", "Weather"],
+  ["la pluie", "rain", "noun", "f.", "lah plwee", "J'aime le bruit de la pluie.", "I like the sound of the rain.", "A1", "Weather"],
+  ["le vent", "wind", "noun", "m.", "luh vahn", "Il y a beaucoup de vent.", "It is very windy.", "A1", "Weather"],
+  ["la neige", "snow", "noun", "f.", "lah nehzh", "La neige recouvre la montagne.", "Snow covers the mountain.", "A1", "Weather"],
+  ["le nuage", "cloud", "noun", "m. / les nuages", "luh noo-ahzh", "Le ciel est plein de nuages.", "The sky is full of clouds.", "A2", "Weather"],
+  ["chaud", "hot / warm", "adj.", "f. chaude", "shoh", "Il fait très chaud en été.", "It is very hot in summer.", "A1", "Weather"],
+  ["froid", "cold", "adj.", "f. froide", "frwah", "Il fait froid ce matin.", "It is cold this morning.", "A1", "Weather"],
+  ["l'orage", "thunderstorm", "noun", "m. / les orages", "lo-rahzh", "Un orage arrive ce soir.", "A thunderstorm is coming tonight.", "B1", "Weather"],
+  ["le brouillard", "fog", "noun", "m.", "luh broo-yar", "Il y a du brouillard sur la route.", "There is fog on the road.", "B1", "Weather"],
+  ["la nature", "nature", "noun", "f.", "lah nah-toor", "Nous aimons marcher dans la nature.", "We like walking in nature.", "A1", "Weather"],
+  ["l'arbre", "tree", "noun", "m. / les arbres", "lar-bruh", "Cet arbre est très vieux.", "This tree is very old.", "A1", "Weather"],
+  ["la mer", "sea", "noun", "f.", "lah mehr", "Nous allons à la mer en juillet.", "We are going to the sea in July.", "A1", "Weather"],
+  ["la montagne", "mountain", "noun", "f. / les montagnes", "lah mohn-tahny", "J'adore l'air de la montagne.", "I love mountain air.", "A1", "Weather"],
+  ["le climat", "climate", "noun", "m.", "luh klee-mah", "Le climat change rapidement.", "The climate is changing rapidly.", "B1", "Weather"],
+  ["le recyclage", "recycling", "noun", "m.", "luh ruh-see-klahzh", "Le recyclage est important.", "Recycling is important.", "B1", "Weather"],
+  ["durable", "sustainable / lasting", "adj.", "inv. s.", "doo-rahbl", "Nous voulons un mode de vie durable.", "We want a sustainable lifestyle.", "B2", "Weather"],
+  ["protéger", "to protect", "verb", "reg. -er", "pro-tay-zhay", "Il faut protéger l'environnement.", "We must protect the environment.", "B1", "Weather"],
+
+  // --- LEISURE, SPORTS & CULTURE (24) ---
+  ["le sport", "sport", "noun", "m. / les sports", "luh spor", "Je fais du sport trois fois par semaine.", "I exercise three times a week.", "A1", "Leisure"],
+  ["la musique", "music", "noun", "f.", "lah moo-zeek", "J'écoute de la musique en travaillant.", "I listen to music while working.", "A1", "Leisure"],
+  ["le film", "movie", "noun", "m. / les films", "luh feelm", "Ce film est excellent.", "This movie is excellent.", "A1", "Leisure"],
+  ["le livre", "book", "noun", "m. / les livres", "luh lee-vruh", "Je lis un livre passionnant.", "I am reading a fascinating book.", "A1", "Leisure"],
+  ["lire", "to read", "verb", "irr.", "leer", "Aimes-tu lire avant de dormir ?", "Do you like reading before sleeping?", "A1", "Leisure"],
+  ["nager", "to swim", "verb", "reg. -er", "nah-zhay", "Elle nage très vite.", "She swims very fast.", "A1", "Leisure"],
+  ["courir", "to run", "verb", "irr.", "koo-reer", "Il va courir dans le parc.", "He is going to run in the park.", "A2", "Leisure"],
+  ["le musée", "museum", "noun", "m. / les musées", "luh moo-zay", "Le musée est gratuit dimanche.", "The museum is free on Sunday.", "A1", "Culture"],
+  ["l'exposition", "exhibition", "noun", "f. / les expositions", "leks-po-zee-syohn", "Nous avons visité une exposition.", "We visited an exhibition.", "B1", "Culture"],
+  ["le spectacle", "show / performance", "noun", "m. / les spectacles", "luh spehk-tahkl", "Le spectacle était magnifique.", "The show was magnificent.", "A2", "Culture"],
+  ["le concert", "concert", "noun", "m. / les concerts", "luh kohn-sehr", "Ils vont à un concert de jazz.", "They are going to a jazz concert.", "A2", "Culture"],
+  ["la tradition", "tradition", "noun", "f. / les traditions", "lah trah-dee-syohn", "C'est une vieille tradition française.", "It is an old French tradition.", "B1", "Culture"],
+  ["la coutume", "custom", "noun", "f. / les coutumes", "lah koo-toom", "Chaque région a ses coutumes.", "Every region has its customs.", "B2", "Culture"],
+  ["le patrimoine", "heritage", "noun", "m.", "luh pah-tree-mwahn", "Le patrimoine architectural est riche.", "The architectural heritage is rich.", "B2", "Culture"],
+  ["la langue", "language / tongue", "noun", "f. / les langues", "lah lahng", "Le français est une belle langue.", "French is a beautiful language.", "A1", "Culture"],
+  ["voyager", "to travel", "verb", "reg. -er", "vwah-yah-zhay", "J'adore voyager en Europe.", "I love traveling in Europe.", "A1", "Leisure"],
+  ["se promener", "to go for a walk", "verb", "reflexive", "suh prohm-nay", "On va se promener au bord de l'eau.", "We're going for a walk by the water.", "A2", "Leisure"],
+  ["se détendre", "to relax", "verb", "reflexive", "suh day-tahn-druh", "Le week-end, j'aime me détendre.", "On weekends, I like to relax.", "A2", "Leisure"],
+  ["le loisir", "hobby / leisure", "noun", "m. / les loisirs", "luh lwah-zeer", "Quels sont tes loisirs ?", "What are your hobbies?", "A2", "Leisure"],
+  ["la peinture", "painting", "noun", "f. / les peintures", "lah pan-toor", "J'admire cette peinture.", "I admire this painting.", "A2", "Culture"],
+  ["l'écrivain", "writer", "noun", "m. / les écrivains", "lay-kree-van", "C'est un écrivain célèbre.", "He is a famous writer.", "B1", "Culture"],
+  ["la gastronomie", "gastronomy", "noun", "f.", "lah gahs-tro-no-mee", "La gastronomie fait partie de la culture.", "Gastronomy is part of the culture.", "B1", "Culture"],
+  ["assister à", "to attend", "verb", "reg. -er", "ah-sees-tay ah", "Nous avons assisté à la conférence.", "We attended the conference.", "B2", "Culture"],
+  ["découvrir", "to discover", "verb", "irr.", "day-koo-vreer", "J'aime découvrir de nouveaux endroits.", "I like discovering new places.", "A2", "Leisure"],
+
+  // --- CORE VERBS, ADJECTIVES & CONNECTORS (80) ---
+  ["être", "to be", "verb", "irr.", "eh-truh", "Je suis prêt pour la leçon.", "I am ready for the lesson.", "A1", "Everyday Life"],
+  ["avoir", "to have", "verb", "irr.", "ah-vwahr", "Nous avons beaucoup de temps.", "We have a lot of time.", "A1", "Everyday Life"],
+  ["aller", "to go", "verb", "irr.", "ah-lay", "Où allez-vous cet été ?", "Where are you going this summer?", "A1", "Everyday Life"],
+  ["faire", "to do / make", "verb", "irr.", "fehr", "Que fais-tu demain ?", "What are you doing tomorrow?", "A1", "Everyday Life"],
+  ["pouvoir", "can / to be able to", "verb", "irr.", "poo-vwahr", "Est-ce que je peux vous aider ?", "Can I help you?", "A1", "Everyday Life"],
+  ["vouloir", "to want", "verb", "irr.", "voo-lwahr", "Je veux parler français couramment.", "I want to speak French fluently.", "A1", "Everyday Life"],
+  ["devoir", "must / to have to", "verb", "irr.", "duh-vwahr", "Je dois finir ce livre.", "I must finish this book.", "A1", "Everyday Life"],
+  ["savoir", "to know (facts/how)", "verb", "irr.", "sah-vwahr", "Je sais nager.", "I know how to swim.", "A1", "Everyday Life"],
+  ["connaître", "to know (people/places)", "verb", "irr.", "ko-neh-truh", "Je connais bien Paris.", "I know Paris well.", "A2", "Everyday Life"],
+  ["venir", "to come", "verb", "irr.", "vuh-neer", "Tu viens avec nous ?", "Are you coming with us?", "A1", "Everyday Life"],
+  ["prendre", "to take", "verb", "irr.", "prahn-druh", "Je prends le bus.", "I take the bus.", "A1", "Everyday Life"],
+  ["mettre", "to put / wear", "verb", "irr.", "meh-truh", "Mets ton manteau.", "Put on your coat.", "A1", "Everyday Life"],
+  ["dire", "to say / tell", "verb", "irr.", "deer", "Comment dit-on ça en français ?", "How do you say that in French?", "A1", "Everyday Life"],
+  ["voir", "to see", "verb", "irr.", "vwahr", "Je ne vois pas bien.", "I can't see well.", "A1", "Everyday Life"],
+  ["donner", "to give", "verb", "reg. -er", "do-nay", "Donne-moi un instant.", "Give me a moment.", "A1", "Everyday Life"],
+  ["parler", "to speak", "verb", "reg. -er", "par-lay", "Pouvez-vous parler plus lentement ?", "Can you speak more slowly?", "A1", "Everyday Life"],
+  ["aimer", "to like / love", "verb", "reg. -er", "eh-may", "J'aime beaucoup cette chanson.", "I really like this song.", "A1", "Everyday Life"],
+  ["penser", "to think", "verb", "reg. -er", "pahn-say", "Je pense que c'est vrai.", "I think it is true.", "A1", "Everyday Life"],
+  ["croire", "to believe", "verb", "irr.", "krwahr", "Je crois qu'il va venir.", "I believe he is going to come.", "A2", "Everyday Life"],
+  ["devenir", "to become", "verb", "irr.", "duhv-neer", "Il veut devenir médecin.", "He wants to become a doctor.", "A2", "Everyday Life"],
+  ["rester", "to stay", "verb", "reg. -er", "rehs-tay", "Nous restons à la maison.", "We are staying home.", "A1", "Everyday Life"],
+  ["sortir", "to go out", "verb", "irr.", "sor-teer", "On sort ce soir ?", "Are we going out tonight?", "A1", "Everyday Life"],
+  ["partir", "to leave", "verb", "irr.", "par-teer", "Le bus part dans cinq minutes.", "The bus leaves in five minutes.", "A1", "Everyday Life"],
+  ["arriver", "to arrive", "verb", "reg. -er", "ah-ree-vay", "J'arrive dans dix minutes.", "I'll arrive in ten minutes.", "A1", "Everyday Life"],
+  ["attendre", "to wait", "verb", "reg. -re", "ah-tahn-druh", "Attends-moi devant la porte.", "Wait for me in front of the door.", "A1", "Everyday Life"],
+  ["entendre", "to hear", "verb", "reg. -re", "ahn-tahn-druh", "Est-ce que tu m'entends ?", "Can you hear me?", "A2", "Everyday Life"],
+  ["écrire", "to write", "verb", "irr.", "ay-kreer", "J'écris un e-mail court.", "I am writing a short email.", "A1", "Everyday Life"],
+  ["ouvrir", "to open", "verb", "irr.", "oo-vreer", "La boutique ouvre à neuf heures.", "The shop opens at 9 am.", "A1", "Everyday Life"],
+  ["fermer", "to close", "verb", "reg. -er", "fehr-may", "Elle ferme son ordinateur.", "She closes her computer.", "A1", "Everyday Life"],
+  ["commencer", "to start", "verb", "reg. -er", "ko-mahn-say", "On commence maintenant.", "We are starting now.", "A1", "Everyday Life"],
+  ["finir", "to finish", "verb", "reg. -ir", "fee-neer", "J'ai fini mes devoirs.", "I finished my homework.", "A1", "Everyday Life"],
+  ["essayer", "to try", "verb", "reg. -er", "eh-seh-yay", "J'essaie de pratiquer chaque jour.", "I try to practice every day.", "A2", "Everyday Life"],
+  ["grand", "big / tall", "adj.", "f. grande", "grahn", "C'est un grand appartement.", "It is a big apartment.", "A1", "Everyday Life"],
+  ["petit", "small", "adj.", "f. petite", "puh-tee", "Un petit café, merci.", "A small coffee, please.", "A1", "Everyday Life"],
+  ["nouveau", "new", "adj.", "f. nouvelle", "noo-voh", "J'ai un nouveau projet.", "I have a new project.", "A1", "Everyday Life"],
+  ["vieux", "old", "adj.", "f. vieille", "vyuh", "C'est un vieux bâtiment.", "It is an old building.", "A1", "Everyday Life"],
+  ["bon", "good", "adj.", "f. bonne", "bohn", "C'est une bonne idée.", "That is a good idea.", "A1", "Everyday Life"],
+  ["mauvais", "bad", "adj.", "f. mauvaise", "moh-veh", "Il fait mauvais aujourd'hui.", "The weather is bad today.", "A1", "Everyday Life"],
+  ["facile", "easy", "adj.", "inv. s.", "fah-seel", "Cet exercice est facile.", "This exercise is easy.", "A1", "Everyday Life"],
+  ["difficile", "difficult", "adj.", "inv. s.", "dee-fee-seel", "La grammaire est parfois difficile.", "Grammar is sometimes difficult.", "A1", "Everyday Life"],
+  ["rapide", "fast", "adj.", "inv. s.", "rah-peed", "Le TGV est très rapide.", "The TGV is very fast.", "A1", "Everyday Life"],
+  ["lent", "slow", "adj.", "f. lente", "lahn", "La connexion est lente.", "The connection is slow.", "A2", "Everyday Life"],
+  ["important", "important", "adj.", "f. importante", "an-por-tahn", "C'est un point important.", "That is an important point.", "A1", "Everyday Life"],
+  ["utile", "useful", "adj.", "inv. s.", "oo-teel", "Ce dictionnaire est très utile.", "This dictionary is very useful.", "A2", "Everyday Life"],
+  ["prêt", "ready", "adj.", "f. prête", "preh", "Tu es prêt à partir ?", "Are you ready to leave?", "A1", "Everyday Life"],
+  ["parce que", "because", "conj.", "—", "pars-kuh", "J'étudie parce que j'aime ça.", "I study because I like it.", "A1", "Social Conversations"],
+  ["mais", "but", "conj.", "—", "meh", "C'est court mais efficace.", "It is short but effective.", "A1", "Social Conversations"],
+  ["donc", "therefore / so", "conj.", "—", "dohnk", "Je suis libre, donc je viens.", "I am free, so I am coming.", "A1", "Social Conversations"],
+  ["pendant", "during / for", "prep.", "—", "pahn-dahn", "Il a plu pendant deux heures.", "It rained for two hours.", "A2", "Everyday Life"],
+  ["depuis", "since / for", "prep.", "—", "duh-pwee", "J'habite ici depuis deux ans.", "I have lived here for two years.", "A2", "Everyday Life"],
+  ["malgré", "despite", "prep.", "—", "mahl-gray", "Malgré la pluie, on est sortis.", "Despite the rain, we went out.", "B1", "Social Conversations"],
+  ["bien que", "although (+ subj.)", "conj.", "—", "byan kuh", "Bien qu'il soit tard, je lis.", "Although it is late, I am reading.", "B2", "Social Conversations"],
+  ["afin de", "in order to", "prep.", "—", "ah-fan duh", "Je révise afin de réussir.", "I review in order to succeed.", "B1", "Work & Education"],
+  ["grâce à", "thanks to", "prep.", "—", "grahs ah", "Grâce à toi, j'ai compris.", "Thanks to you, I understood.", "B1", "Social Conversations"],
+  ["selon", "according to", "prep.", "—", "suh-lohn", "Selon la météo, il fera beau.", "According to the forecast, it will be nice.", "B1", "Social Conversations"],
+  ["d'ailleurs", "moreover / by the way", "adv.", "—", "dah-yuhr", "D'ailleurs, j'ai une question.", "By the way, I have a question.", "B2", "Social Conversations"],
+  ["néanmoins", "nevertheless", "adv.", "—", "nay-ahn-mwan", "C'est risqué, néanmoins possible.", "It's risky, nevertheless possible.", "B2", "Social Conversations"],
+  ["la solution", "solution", "noun", "f. / les solutions", "lah so-loo-syohn", "Trouvons une solution ensemble.", "Let's find a solution together.", "A2", "Work & Education"],
+  ["le conseil", "advice", "noun", "m. / les conseils", "luh kohn-sehy", "Merci pour ton conseil.", "Thank you for your advice.", "A2", "Social Conversations"],
+  ["l'erreur", "mistake", "noun", "f. / les erreurs", "leh-ruhr", "Faisons attention à cette erreur.", "Let's watch out for this mistake.", "A2", "Work & Education"],
+  ["la raison", "reason", "noun", "f. / les raisons", "lah reh-zohn", "Tu as tout à fait raison.", "You are completely right.", "A2", "Social Conversations"],
+  ["la question", "question", "noun", "f. / les questions", "lah kehs-tyohn", "J'ai une question simple.", "I have a simple question.", "A1", "Social Conversations"],
+  ["la réponse", "answer", "noun", "f. / les réponses", "lah ray-pohns", "Quelle est la bonne réponse ?", "What is the right answer?", "A1", "Social Conversations"],
+  ["le choix", "choice", "noun", "m. / inv.", "luh shwah", "C'est un excellent choix.", "That is an excellent choice.", "A2", "Everyday Life"],
+  ["la différence", "difference", "noun", "f. / les différences", "lah dee-fay-rahns", "Je vois la différence maintenant.", "I see the difference now.", "A2", "Everyday Life"],
+  ["l'exemple", "example", "noun", "m. / les exemples", "lehg-zahm-pluh", "Par exemple, écoute ce mot.", "For example, listen to this word.", "A1", "Everyday Life"],
+  ["la vérité", "truth", "noun", "f.", "lah vay-ree-tay", "Pour dire la vérité, je suis prêt.", "To tell the truth, I am ready.", "B1", "Social Conversations"],
+  ["la liberté", "freedom", "noun", "f.", "lah lee-behr-tay", "La liberté d'expression est précieuse.", "Freedom of speech is precious.", "B1", "Culture"],
+  ["l'égalité", "equality", "noun", "f.", "lay-gah-lee-tay", "Ils défendent l'égalité.", "They defend equality.", "B2", "Culture"],
+  ["la société", "society / company", "noun", "f. / les sociétés", "lah so-syay-tay", "La société change avec le temps.", "Society changes over time.", "B1", "Culture"],
+  ["l'avenir", "future", "noun", "m.", "lahv-neer", "Je suis optimiste pour l'avenir.", "I am optimistic about the future.", "B1", "Everyday Life"],
+  ["le passé", "past", "noun", "m.", "luh pah-say", "Il ne faut pas vivre dans le passé.", "You shouldn't live in the past.", "A2", "Everyday Life"],
+  ["le présent", "present", "noun", "m.", "luh pray-zahn", "Profite du moment présent.", "Enjoy the present moment.", "A2", "Everyday Life"],
+  ["développer", "to develop", "verb", "reg. -er", "day-vlo-pay", "Nous voulons développer ce projet.", "We want to develop this project.", "B1", "Work & Education"],
+  ["organiser", "to organize", "verb", "reg. -er", "or-gah-nee-zay", "Elle organise une fête.", "She is organizing a party.", "A2", "Everyday Life"],
+  ["expliquer", "to explain", "verb", "reg. -er", "ehks-plee-kay", "Peux-tu réexpliquer cette règle ?", "Can you re-explain this rule?", "A1", "Work & Education"],
+  ["vérifier", "to check / verify", "verb", "reg. -er", "vay-ree-fyay", "Je vais vérifier l'horaire.", "I am going to check the schedule.", "A2", "Everyday Life"],
+  ["remarquer", "to notice", "verb", "reg. -er", "ruh-mar-kay", "J'ai remarqué un détail.", "I noticed a detail.", "B1", "Everyday Life"],
+  ["préférer", "to prefer", "verb", "reg. -er", "pray-fay-ray", "Je préfère le thé au café.", "I prefer tea to coffee.", "A1", "Food & Cooking"],
+  ["espérer", "to hope", "verb", "reg. -er", "ehs-pay-ray", "J'espère te revoir bientôt.", "I hope to see you again soon.", "A2", "Emotions"]
+];
+
+function getAllVocab() {
+  const base = RAW_VOCAB.map((r, i) => ({
+    id: `w_${i + 1}`,
+    fr: r[0], en: r[1], pos: r[2], genderPlural: r[3], pron: r[4],
+    exFr: r[5], exEn: r[6], level: r[7], theme: r[8], isCustom: false
+  }));
+  const custom = (state.customVocab || []).map((c, i) => ({
+    ...c, id: c.id || `cw_${i + 1}`, isCustom: true
+  }));
+  return [...base, ...custom];
+}
+
+const THEMES = [...new Set(RAW_VOCAB.map(r => r[8]))].sort();
+const LEVELS = ['A1', 'A2', 'B1', 'B2'];
+
+/* =========================================================================
+   4. CURRICULUM LESSONS (A1 -> A2 -> B1 -> B2 Bridge)
+   ========================================================================= */
+const LESSONS = [
+  {
+    id: 'l_a1_1', level: 'A1', unit: 'Unit 1 · Foundations',
+    title: 'Greetings, Être & Avoir',
+    objectives: ['Introduce yourself politely in French', 'Conjugate être (to be) and avoir (to have) in present tense'],
+    explanation: `<p class="mb-2">In French, <strong>être</strong> (to be) and <strong>avoir</strong> (to have) are the two most important verbs. You use <em>avoir</em> for age in French: <em>J'ai 25 ans</em> (literally "I have 25 years").</p>
+      <p>Use <strong>vous</strong> for polite/formal situations and <strong>tu</strong> with friends or family.</p>`,
+    vocabPairs: [
+      ['Bonjour, je m’appelle...', 'Hello, my name is...'],
+      ['Je suis anglais(e).', 'I am English.'],
+      ['J’ai trente ans.', 'I am thirty years old.'],
+      ['Enchanté(e) !', 'Nice to meet you!']
+    ],
+    quiz: [
+      { type: 'mcq', q: 'How do you say "I am 28 years old" in French?', options: ['Je suis 28 ans.', 'J’ai 28 ans.', 'J’ai 28 années.', 'Je fais 28 ans.'], answer: 1, exp: 'French uses the verb <strong>avoir</strong> (to have) to express age: <em>J’ai 28 ans</em>.' },
+      { type: 'fill', q: 'Complete: Nous ______ très contents d’être ici.', answer: 'sommes', exp: 'The conjugation of <strong>être</strong> for <em>nous</em> is <strong>sommes</strong>.' },
+      { type: 'order', q: 'Order the words: "Nice to meet you, I am ready."', words: ['prêt.', 'je', 'suis', 'Enchanté,'], answer: 'Enchanté, je suis prêt.', exp: 'Standard French word order is Subject + Verb + Adjective.' },
+      { type: 'mcq', q: 'Which pronoun is used when speaking politely to a stranger?', options: ['tu', 'il', 'vous', 'on'], answer: 2, exp: '<strong>Vous</strong> is used for formal/polite singular situations and for plural "you".' }
+    ]
+  },
+  {
+    id: 'l_a1_2', level: 'A1', unit: 'Unit 1 · Foundations',
+    title: 'Articles, Gender & Negation',
+    objectives: ['Distinguish masculine/feminine nouns with un/une and le/la', 'Form basic negative sentences with ne...pas'],
+    explanation: `<p class="mb-2">Every French noun is either <strong>masculine</strong> (<em>le, un</em>) or <strong>feminine</strong> (<em>la, une</em>). Before a vowel, <em>le/la</em> becomes <strong>l’</strong>.</p>
+      <p>To make a sentence negative, wrap the verb with <strong>ne ... pas</strong>: <em>Je ne parle pas vite.</em> (I don't speak fast.)</p>`,
+    vocabPairs: [
+      ['le pain / un café', 'the bread / a coffee (masc.)'],
+      ['la maison / une pomme', 'the house / an apple (fem.)'],
+      ['Je ne comprends pas.', 'I do not understand.'],
+      ['Ce n’est pas cher.', 'It is not expensive.']
+    ],
+    quiz: [
+      { type: 'mcq', q: 'Choose the correct article for "maison" (house):', options: ['un maison', 'le maison', 'une maison', 'du maison'], answer: 2, exp: '<strong>Maison</strong> is feminine, so it takes <strong>une</strong> or <strong>la</strong>.' },
+      { type: 'fill', q: 'Make negative: Je ______ sais pas.', answer: 'ne', exp: 'In standard French negation, place <strong>ne</strong> before the verb and <strong>pas</strong> after it.' },
+      { type: 'mcq', q: 'Before a vowel, "la heure" becomes:', options: ['le heure', 'l’heure', 'les heure', 'une l’heure'], answer: 1, exp: '<strong>Le</strong> and <strong>la</strong> elide to <strong>l’</strong> before a vowel or mute h.' }
+    ]
+  },
+  {
+    id: 'l_a2_1', level: 'A2', unit: 'Unit 2 · Past & Daily Life',
+    title: 'Passé Composé vs Imparfait',
+    objectives: ['Form past actions with avoir/être + past participle', 'Choose between completed events and background descriptions'],
+    explanation: `<p class="mb-2">Use <strong>passé composé</strong> for specific, completed actions (<em>Hier, j’ai mangé une pomme</em>).</p>
+      <p>Use <strong>imparfait</strong> for habits, states of mind, weather, and background descriptions (<em>Il faisait beau et j’étais content</em>).</p>`,
+    vocabPairs: [
+      ['Hier, je suis allé à la gare.', 'Yesterday, I went to the station.'],
+      ['Il faisait froid ce matin.', 'It was cold this morning.'],
+      ['J’ai fini mon travail.', 'I finished my work.'],
+      ['Quand j’étais jeune...', 'When I was young...']
+    ],
+    quiz: [
+      { type: 'mcq', q: 'Which tense describes the weather in the past ("It was raining")?', options: ['Passé composé', 'Imparfait', 'Futur simple', 'Présent'], answer: 1, exp: 'Weather and scene-setting in the past always use the <strong>imparfait</strong>: <em>Il pleuvait</em>.' },
+      { type: 'fill', q: 'Passé composé: Hier, j’______ acheté un billet. (avoir)', answer: 'ai', exp: 'Most verbs form the passé composé with <strong>avoir</strong>: <em>j’ai acheté</em>.' },
+      { type: 'mcq', q: 'Which auxiliary does "aller" (to go) use in passé composé?', options: ['avoir', 'être', 'faire', 'venir'], answer: 1, exp: 'Movement/state verbs like <strong>aller, venir, arriver, partir</strong> use <strong>être</strong>.' }
+    ]
+  },
+  {
+    id: 'l_a2_2', level: 'A2', unit: 'Unit 2 · Past & Daily Life',
+    title: 'Reflexive Verbs & Daily Routine',
+    objectives: ['Use reflexive pronouns (me, te, se, nous, vous, se)', 'Describe your morning and evening routine'],
+    explanation: `<p class="mb-2">Reflexive verbs describe actions done to oneself, like <strong>se réveiller</strong> (to wake up) or <strong>se reposer</strong> (to rest).</p>
+      <p>Always match the reflexive pronoun to the subject: <em>Je me réveille, Tu te réveilles, Il se réveille.</em></p>`,
+    vocabPairs: [
+      ['Je me réveille à sept heures.', 'I wake up at 7 am.'],
+      ['Nous nous entendons bien.', 'We get along well.'],
+      ['Tu te reposes un peu ?', 'Are you resting a little?'],
+      ['Je me souviens de toi.', 'I remember you.']
+    ],
+    quiz: [
+      { type: 'fill', q: 'Complete: Elle ______ couche vers 23h.', answer: 'se', exp: 'For <em>il/elle/on</em>, the reflexive pronoun is <strong>se</strong>.' },
+      { type: 'mcq', q: 'What does "Nous nous entendons bien" mean?', options: ['We hear each other', 'We get along well', 'We wait together', 'We wake up early'], answer: 1, exp: '<strong>S’entendre bien</strong> is a very common idiom meaning "to get along well".' }
+    ]
+  },
+  {
+    id: 'l_b1_1', level: 'B1', unit: 'Unit 3 · B1 Fluency Bridge',
+    title: 'Opinions, Connectors & Subjunctive Intro',
+    objectives: ['Structure nuanced opinions with B1 connectors', 'Recognize common triggers for the French subjunctive'],
+    explanation: `<p class="mb-2">To sound more natural at B1, link ideas with <strong>cependant</strong> (however), <strong>malgré</strong> (despite), and <strong>du coup</strong> (so/as a result).</p>
+      <p>Expressions of necessity or emotion like <strong>il faut que</strong> and <strong>bien que</strong> trigger the <strong>subjunctive</strong>: <em>Il faut que tu sois prêt.</em></p>`,
+    vocabPairs: [
+      ['À mon avis, c’est utile.', 'In my opinion, it is useful.'],
+      ['Malgré la pluie, on est sortis.', 'Despite the rain, we went out.'],
+      ['Il faut que je finisse ça.', 'I need to finish this.'],
+      ['Bien qu’il soit tard...', 'Although it is late...']
+    ],
+    quiz: [
+      { type: 'mcq', q: 'Which connector means "despite"?', options: ['parce que', 'malgré', 'grâce à', 'd’ailleurs'], answer: 1, exp: '<strong>Malgré</strong> is followed directly by a noun: <em>malgré la pluie</em>.' },
+      { type: 'fill', q: 'Subjunctive: Il faut que tu ______ patient. (être)', answer: 'sois', exp: 'After <strong>il faut que</strong>, French uses the subjunctive. <em>être → que tu sois</em>.' }
+    ]
+  },
+  {
+    id: 'l_b2_1', level: 'B2', unit: 'Unit 4 · B2 Preview',
+    title: 'Nuance, Compromise & Conditional',
+    objectives: ['Use the conditional for polite requests and hypotheses', 'Express subtle arguments in discussions'],
+    explanation: `<p class="mb-2">The <strong>conditional</strong> (<em>je voudrais, on pourrait, ce serait</em>) softens statements and expresses hypothetical outcomes with <strong>si + imparfait</strong>.</p>
+      <p>Example: <em>Si j’avais plus de temps, j’apprendrais plus vite.</em></p>`,
+    vocabPairs: [
+      ['Je souhaiterais préciser un point.', 'I would like to clarify a point.'],
+      ['Si j’avais le choix...', 'If I had the choice...'],
+      ['néanmoins / d’ailleurs', 'nevertheless / moreover'],
+      ['trouver un compromis', 'to find a compromise']
+    ],
+    quiz: [
+      { type: 'mcq', q: 'Which structure expresses a polite B2 request?', options: ['Je veux ça.', 'Je souhaiterais préciser un point.', 'Tu dois écouter.', 'Dis-moi vite.'], answer: 1, exp: 'The conditional <strong>je souhaiterais</strong> is polite, natural, and nuanced.' },
+      { type: 'fill', q: 'Complete: Si j’avais le temps, je ______ plus. (lire - cond.)', answer: 'lirais', exp: 'With <em>si + imparfait</em>, the result clause uses the <strong>conditional</strong>: <em>je lirais</em>.' }
+    ]
+  }
+];
+
+/* =========================================================================
+   5. GRAMMAR & CONJUGATION DATA
+   ========================================================================= */
+const GRAMMAR_TOPICS = [
+  {
+    id: 'g_etre_avoir', title: 'Être & Avoir (Present)', level: 'A1',
+    summary: 'The backbone of French sentences, compound tenses, and age expressions.',
+    table: {
+      headers: ['Subject', 'Être (to be)', 'Avoir (to have)'],
+      rows: [
+        ['je / j’', 'suis', 'ai'],
+        ['tu', 'es', 'as'],
+        ['il / elle / on', 'est', 'a'],
+        ['nous', 'sommes', 'avons'],
+        ['vous', 'êtes', 'avez'],
+        ['ils / elles', 'sont', 'ont']
+      ]
+    },
+    tip: 'Use "avoir" for age (J’ai 25 ans), hunger (J’ai faim), thirst (J’ai soif), and fear (J’ai peur).'
+  },
+  {
+    id: 'g_aller_faire', title: 'Aller, Faire & Pouvoir (Present)', level: 'A1',
+    summary: 'Essential irregular verbs for daily plans, actions, and requests.',
+    table: {
+      headers: ['Subject', 'Aller (to go)', 'Faire (to do)', 'Pouvoir (can)'],
+      rows: [
+        ['je', 'vais', 'fais', 'peux'],
+        ['tu', 'vas', 'fais', 'peux'],
+        ['il / elle / on', 'va', 'fait', 'peut'],
+        ['nous', 'allons', 'faisons', 'pouvons'],
+        ['vous', 'allez', 'faites', 'pouvez'],
+        ['ils / elles', 'vont', 'font', 'peuvent']
+      ]
+    },
+    tip: 'Near future = Aller (present) + infinitive. Example: Je vais réviser ce soir (I am going to review tonight).'
+  },
+  {
+    id: 'g_pc_imp', title: 'Passé Composé vs Imparfait', level: 'A2',
+    summary: 'How to tell stories accurately in the past.',
+    table: {
+      headers: ['Passé Composé (Completed)', 'Imparfait (Ongoing / Background)'],
+      rows: [
+        ['Specific action: J’ai mangé', 'Habit: Je mangeais souvent ici'],
+        ['Interruption: Le téléphone a sonné', 'Setting: Il faisait beau'],
+        ['Sequence: Je suis entré et j’ai parlé', 'Feeling/State: J’étais fatigué']
+      ]
+    },
+    tip: 'In "Je dormais quand tu es arrivé", sleeping is the background (imparfait) and arriving is the event (passé composé).'
+  },
+  {
+    id: 'g_subj', title: 'Conditional & Subjunctive Intro', level: 'B1',
+    summary: 'Politeness, hypotheses, and expressing necessity or emotion.',
+    table: {
+      headers: ['Trigger Phrase', 'Subjunctive Example', 'English'],
+      rows: [
+        ['Il faut que...', 'Il faut que tu viennes.', 'You must come.'],
+        ['Bien que...', 'Bien qu’il soit tard...', 'Although it is late...'],
+        ['Je veux que...', 'Je veux que tu réussisses.', 'I want you to succeed.']
+      ]
+    },
+    tip: 'Use conditional (je voudrais, je pourrais) whenever you want to sound polite in shops, emails, or work.'
+  }
+];
+
+/* =========================================================================
+   6. DIALOGUES (GUIDED CONVERSATION PRACTICE)
+   ========================================================================= */
+const DIALOGUES = [
+  {
+    id: 'd_cafe', title: 'Ordering at a Café', level: 'A1', icon: 'coffee',
+    desc: 'Practice polite ordering and asking for the bill.',
+    steps: [
+      {
+        npc: 'Bonjour ! Vous désirez commander ?', npcEn: 'Hello! Would you like to order?',
+        choices: [
+          { fr: 'Oui, un café allongé et un verre d’eau, s’il vous plaît.', en: 'Yes, a long black coffee and a glass of water, please.', ok: true, fb: 'Perfect! Polite and natural.' },
+          { fr: 'Je veux un café maintenant.', en: 'I want a coffee now.', ok: false, fb: 'Grammatically okay, but too direct in France! Prefer "Je voudrais" or "un café, s’il vous plaît".' }
+        ]
+      },
+      {
+        npc: 'Très bien, ce sera tout ?', npcEn: 'Very well, will that be all?',
+        choices: [
+          { fr: 'Oui, merci. L’addition tout de suite, s’il vous plaît.', en: 'Yes, thank you. The bill right away, please.', ok: true, fb: 'Great phrase when you are in a hurry!' },
+          { fr: 'Non, merci au revoir.', en: 'No, thanks goodbye.', ok: false, fb: 'This would be confusing before receiving your order.' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'd_couple', title: 'Evening Conversation with a Partner', level: 'A2', icon: 'heart',
+    desc: 'Talk about your day and make evening plans naturally.',
+    steps: [
+      {
+        npc: 'Coucou ! Tu as passé une bonne journée ? Tu as l’air un peu fatigué.', npcEn: 'Hey! Did you have a good day? You look a bit tired.',
+        choices: [
+          { fr: 'Oui, un peu, mais je suis content de te voir. Tu as envie de cuisiner ensemble ?', en: 'Yes, a bit, but I’m happy to see you. Do you feel like cooking together?', ok: true, fb: 'Warm, natural, and uses "avoir envie de"!' },
+          { fr: 'Je suis très travail aujourd’hui.', en: '(incorrect)', ok: false, fb: 'Remember: "travail" is a noun. Say "J’ai beaucoup travaillé aujourd’hui."' }
+        ]
+      },
+      {
+        npc: 'Avec plaisir ! On fait des pâtes ou du riz aux épices ?', npcEn: 'With pleasure! Shall we make pasta or spiced rice?',
+        choices: [
+          { fr: 'Du riz aux épices, ce serait parfait !', en: 'Spiced rice would be perfect!', ok: true, fb: 'Excellent use of the conditional "ce serait"!' },
+          { fr: 'Riz épices bon.', en: '(telegraphic)', ok: false, fb: 'Try forming a full sentence: "Je préfère le riz aux épices."' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'd_doctor', title: 'At the Doctor’s Office', level: 'B1', icon: 'stethoscope',
+    desc: 'Describe symptoms and understand medical instructions.',
+    steps: [
+      {
+        npc: 'Bonjour, qu’est-ce qui vous amène aujourd’hui ?', npcEn: 'Hello, what brings you in today?',
+        choices: [
+          { fr: 'J’ai mal à la tête et un peu de fièvre depuis deux jours.', en: 'I have had a headache and a slight fever for two days.', ok: true, fb: 'Very clear! Notice how French uses the present tense with "depuis".' },
+          { fr: 'Ma tête est douloureuse pour deux jours.', en: '(unnatural)', ok: false, fb: 'In French, always use "avoir mal à la tête" and "depuis" for ongoing duration.' }
+        ]
+      }
+    ]
+  }
+];
+
+/* =========================================================================
+   7. PLACEMENT / PROGRESS ASSESSMENT QUIZ
+   ========================================================================= */
+const ASSESSMENT_QUESTIONS = [
+  { level: 'A1', q: 'Choose the right form: "Nous ______ français."', options: ['parle', 'parlons', 'parlez', 'parlent'], answer: 1 },
+  { level: 'A1', q: 'Translate: "I am 30 years old."', options: ['Je suis 30 ans.', 'J’ai 30 ans.', 'Je fais 30 ans.', 'J’ai 30 âge.'], answer: 1 },
+  { level: 'A2', q: 'Pick the correct past tense: "Hier, il ______ froid."', options: ['a fait', 'faisait', 'fera', 'fait'], answer: 1 },
+  { level: 'A2', q: 'Which word means "Since / for (ongoing)"?', options: ['pendant', 'depuis', 'dans', 'pour'], answer: 1 },
+  { level: 'B1', q: 'Choose the subjunctive: "Il faut que tu ______ patience."', options: ['as', 'avais', 'aies', 'auras'], answer: 2 },
+  { level: 'B1', q: 'Which connector means "however"?', options: ['parce que', 'cependant', 'donc', 'ensuite'], answer: 1 },
+  { level: 'B2', q: 'Conditional hypothesis: "Si j’avais le temps, je ______."', options: ['voyage', 'voyageais', 'voyagerais', 'voyagerai'], answer: 2 },
+  { level: 'B2', q: 'Meaning of "le malentendu":', options: ['bad habit', 'misunderstanding', 'agreement', 'compromise'], answer: 1 }
+];
+
+/* =========================================================================
+   8. NAVIGATION & RENDERING ENGINE
+   ========================================================================= */
+function renderNav() {
+  const desktop = document.getElementById('desktop-nav');
+  desktop.innerHTML = NAV_ITEMS.map(item => {
+    const active = currentView === item.id;
+    return `
+      <button onclick="navigate('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
+        active
+          ? 'bg-indigo-600 text-white shadow-sm'
+          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      }">
+        <i data-lucide="${item.icon}" class="w-4 h-4"></i>
+        <span>${item.label}</span>
+      </button>
+    `;
+  }).join('');
+
+  const mobile = document.getElementById('mobile-nav');
+  const mobileItems = NAV_ITEMS.filter(i => i.mobile);
+  mobile.innerHTML = mobileItems.map(item => {
+    const active = currentView === item.id;
+    return `
+      <button onclick="navigate('${item.id}')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+        active ? 'text-indigo-600' : 'text-slate-500'
+      }">
+        <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+        <span>${item.label}</span>
+      </button>
+    `;
+  }).join('') + `
+    <button onclick="navigate('cms')" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold transition ${
+      !mobileItems.some(i => i.id === currentView) ? 'text-indigo-600' : 'text-slate-500'
+    }">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+      <span>More</span>
+    </button>
+  `;
+  lucide.createIcons();
+}
+
+function updateHeaderBadges() {
+  const elIds = [
+    ['sidebar-streak', state.streak], ['mobile-streak', state.streak],
+    ['sidebar-xp', state.xp], ['mobile-xp', state.xp],
+    ['sidebar-level-badge', state.estimatedLevel]
+  ];
+  elIds.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  });
+}
+
+function navigate(viewId) {
+  currentView = viewId;
+  activeLessonId = null;
+  renderNav();
+  renderCurrentView();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderCurrentView() {
+  const container = document.getElementById('app-view');
+  container.classList.remove('fade-in');
+  void container.offsetWidth;
+  container.classList.add('fade-in');
+
+  switch (currentView) {
+    case 'dashboard': renderDashboard(container); break;
+    case 'curriculum': renderCurriculum(container); break;
+    case 'vocab': renderVocabBank(container); break;
+    case 'grammar': renderGrammar(container); break;
+    case 'listening': renderListening(container); break;
+    case 'speaking': renderSpeaking(container); break;
+    case 'conversation': renderConversation(container); break;
+    case 'srs': renderSRS(container); break;
+    case 'stats': renderStats(container); break;
+    case 'cms': renderCMS(container); break;
+    default: renderDashboard(container);
+  }
+  lucide.createIcons();
+}
+
+/* =========================================================================
+   9. VIEW: DASHBOARD
+   ========================================================================= */
+function renderDashboard(el) {
+  const vocab = getAllVocab();
+  const srsValues = Object.values(state.srs);
+  const mastered = srsValues.filter(v => v.status === 'mastered').length;
+  const dueCount = vocab.filter(w => {
+    const s = state.srs[w.id];
+    return !s || !s.nextReview || s.nextReview <= Date.now();
+  }).length;
+  const dailyPct = Math.min(100, Math.round((state.dailyXp / state.dailyGoal) * 100));
+
+  el.innerHTML = `
+    <div class="space-y-6">
+      <!-- Hero Banner -->
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Goal: B1 Fluency → B2 Bridge
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Bonjour ! Ready to practice?</h2>
+            <p class="text-indigo-100 text-sm mt-1">Estimated level: <strong class="text-white">${state.estimatedLevel}</strong> · ${vocab.length} French words in your library.</p>
+          </div>
+          <button onclick="navigate('curriculum')" class="px-5 py-3 rounded-2xl bg-white text-indigo-700 font-bold text-sm hover:bg-indigo-50 transition shadow-md flex items-center justify-center gap-2 shrink-0">
+            Continue Lessons <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Daily XP Bar -->
+        <div class="mt-6 bg-white/15 rounded-2xl p-4">
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span>Daily XP Goal</span>
+            <span>${state.dailyXp} / ${state.dailyGoal} XP (${dailyPct}%)</span>
+          </div>
+          <div class="w-full h-2.5 bg-white/25 rounded-full overflow-hidden">
+            <div class="progress-bar-fill h-full bg-amber-300 rounded-full" style="width:${dailyPct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold mb-1"><i data-lucide="flame" class="w-4 h-4 text-amber-500"></i> Streak</div>
+          <div class="text-2xl font-extrabold text-slate-900">${state.streak} <span class="text-sm font-medium text-slate-400">days</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold mb-1"><i data-lucide="book-check" class="w-4 h-4 text-emerald-500"></i> Lessons Done</div>
+          <div class="text-2xl font-extrabold text-slate-900">${state.completedLessons.length}<span class="text-sm font-medium text-slate-400">/${LESSONS.length}</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold mb-1"><i data-lucide="award" class="w-4 h-4 text-indigo-500"></i> Mastered</div>
+          <div class="text-2xl font-extrabold text-slate-900">${mastered} <span class="text-sm font-medium text-slate-400">words</span></div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center gap-2 text-slate-500 text-xs font-semibold mb-1"><i data-lucide="repeat" class="w-4 h-4 text-rose-500"></i> To Review</div>
+          <div class="text-2xl font-extrabold text-slate-900">${dueCount} <span class="text-sm font-medium text-slate-400">due</span></div>
+        </div>
+      </div>
+
+      <!-- Module Shortcuts -->
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Practice Modules</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          ${[
+            { id: 'vocab', title: 'Vocabulary Bank', desc: `${vocab.length} distinct words with audio & themes`, icon: 'library', color: 'from-indigo-500 to-blue-500' },
+            { id: 'srs', title: 'Spaced Repetition', desc: 'Smart flashcards to lock words in memory', icon: 'repeat', color: 'from-emerald-500 to-teal-500' },
+            { id: 'listening', title: 'Listening & Dictation', desc: 'Slow/normal French audio & instant diffs', icon: 'headphones', color: 'from-amber-500 to-orange-500' },
+            { id: 'speaking', title: 'Speaking Studio', desc: 'Pronunciation comparison with microphone', icon: 'mic', color: 'from-rose-500 to-pink-500' },
+            { id: 'conversation', title: 'Guided Dialogues', desc: 'Real-life scenarios with English feedback', icon: 'message-circle', color: 'from-violet-500 to-purple-500' },
+            { id: 'stats', title: 'Stats & Level Test', desc: 'Take the CEFR placement check', icon: 'bar-chart-3', color: 'from-slate-700 to-slate-900' }
+          ].map(m => `
+            <button onclick="navigate('${m.id}')" class="text-left bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-300 hover:shadow-md transition flex items-start gap-3.5 group">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                <i data-lucide="${m.icon}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${m.title}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${m.desc}</div>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   10. VIEW: LEARNING PATH (CURRICULUM & INTERACTIVE LESSON PLAYER)
+   ========================================================================= */
+function renderCurriculum(el) {
+  if (activeLessonId) {
+    renderLessonPlayer(el, activeLessonId);
+    return;
+  }
+  const units = [...new Set(LESSONS.map(l => l.unit))];
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Learning Path</h2>
+        <p class="text-sm text-slate-500 mt-1">Structured units taking you from A1–A2 foundations toward B1 fluency and B2 nuance.</p>
+      </div>
+      ${units.map(unit => `
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-600">${unit}</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            ${LESSONS.filter(l => l.unit === unit).map(l => {
+              const done = state.completedLessons.includes(l.id);
+              return `
+                <div class="bg-white rounded-2xl p-5 border ${done ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200'} shadow-sm flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${l.level}</span>
+                      ${done ? `<span class="text-xs font-bold text-emerald-700 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Completed</span>` : ''}
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-lg">${l.title}</h4>
+                    <ul class="mt-2 space-y-1">
+                      ${l.objectives.map(o => `<li class="text-xs text-slate-600 flex items-start gap-1.5"><span class="text-indigo-500">•</span>${o}</li>`).join('')}
+                    </ul>
+                  </div>
+                  <button onclick="openLesson('${l.id}')" class="w-full py-2.5 rounded-xl text-sm font-bold transition ${
+                    done ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                  }">
+                    ${done ? 'Review Lesson' : 'Start Lesson'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function openLesson(id) {
+  activeLessonId = id;
+  renderCurrentView();
+}
+
+function renderLessonPlayer(el, id) {
+  const lesson = LESSONS.find(l => l.id === id);
+  el.innerHTML = `
+    <div class="space-y-6">
+      <button onclick="activeLessonId=null; renderCurrentView();" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Learning Path
+      </button>
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold">${lesson.level}</span>
+          <span class="text-xs font-semibold text-slate-500">${lesson.unit}</span>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900">${lesson.title}</h2>
+        <div class="text-sm text-slate-700 leading-relaxed bg-slate-50 p-4 rounded-2xl border border-slate-100">${lesson.explanation}</div>
+
+        <h3 class="font-bold text-slate-900 pt-2">Key Phrases & Examples</h3>
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${lesson.vocabPairs.map(([fr, en]) => `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${fr}</div>
+                <div class="text-xs text-slate-500">${en}</div>
+              </div>
+              <button onclick="speakFrench('${fr.replace(/'/g, "\\'")}')" class="p-2 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 shrink-0" title="Listen">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Interactive Quiz Section -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <h3 class="font-bold text-slate-900 text-lg flex items-center gap-2"><i data-lucide="check-square" class="w-5 h-5 text-indigo-600"></i> Knowledge Check</h3>
+        <div id="lesson-quiz-area" class="space-y-4"></div>
+        <button onclick="completeLesson('${lesson.id}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm">
+          Complete Lesson & Claim +40 XP
+        </button>
+      </div>
+    </div>
+  `;
+  renderLessonQuiz(lesson);
+  lucide.createIcons();
+}
+
+function renderLessonQuiz(lesson) {
+  const area = document.getElementById('lesson-quiz-area');
+  area.innerHTML = lesson.quiz.map((q, idx) => {
+    if (q.type === 'mcq') {
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="font-semibold text-sm text-slate-900">${idx + 1}. ${q.q}</div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            ${q.options.map((opt, oi) => `
+              <button onclick="checkLessonMCQ(${idx}, ${oi}, ${q.answer}, '${q.exp.replace(/'/g, "\\'")}')" class="quiz-opt-${idx} text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm hover:border-indigo-400 hover:bg-indigo-50/40 transition">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="quiz-fb-${idx}" class="text-xs hidden p-2.5 rounded-xl"></div>
+        </div>
+      `;
+    } else if (q.type === 'fill') {
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="font-semibold text-sm text-slate-900">${idx + 1}. ${q.q}</div>
+          <div class="flex gap-2">
+            <input id="fill-in-${idx}" type="text" placeholder="Type French word..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+            <button onclick="checkLessonFill(${idx}, '${q.answer}', '${q.exp.replace(/'/g, "\\'")}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Check</button>
+          </div>
+          <div id="quiz-fb-${idx}" class="text-xs hidden p-2.5 rounded-xl"></div>
+        </div>
+      `;
+    } else {
+      return `
+        <div class="p-4 rounded-2xl border border-slate-200 space-y-2.5">
+          <div class="font-semibold text-sm text-slate-900">${idx + 1}. ${q.q}</div>
+          <div class="flex flex-wrap gap-2">
+            ${q.words.map(w => `<button onclick="appendOrderWord(${idx}, '${w.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-sm font-medium">${w}</button>`).join('')}
+          </div>
+          <input id="order-in-${idx}" type="text" placeholder="Click words above or type..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          <div class="flex gap-2">
+            <button onclick="checkLessonFill(${idx}, '${q.answer.replace(/'/g, "\\'")}', '${q.exp.replace(/'/g, "\\'")}', 'order-in-${idx}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Check</button>
+            <button onclick="document.getElementById('order-in-${idx}').value=''" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Clear</button>
+          </div>
+          <div id="quiz-fb-${idx}" class="text-xs hidden p-2.5 rounded-xl"></div>
+        </div>
+      `;
+    }
+  }).join('');
+}
+
+function appendOrderWord(idx, w) {
+  const input = document.getElementById(`order-in-${idx}`);
+  input.value = (input.value ? input.value + ' ' : '') + w;
+}
+
+function checkLessonMCQ(idx, chosen, answer, exp) {
+  state.quizStats.answered++;
+  const fb = document.getElementById(`quiz-fb-${idx}`);
+  fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
+  if (chosen === answer) {
+    state.quizStats.correct++;
+    fb.classList.add('bg-emerald-50', 'text-emerald-800');
+    fb.innerHTML = `<strong>Correct!</strong> ${exp}`;
+    addXP(5);
+  } else {
+    fb.classList.add('bg-rose-50', 'text-rose-800');
+    fb.innerHTML = `<strong>Not quite.</strong> ${exp}`;
+    saveState();
+  }
+}
+
+function checkLessonFill(idx, expected, exp, inputId = null) {
+  const val = document.getElementById(inputId || `fill-in-${idx}`).value.trim().toLowerCase();
+  state.quizStats.answered++;
+  const fb = document.getElementById(`quiz-fb-${idx}`);
+  fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
+  if (val === expected.toLowerCase()) {
+    state.quizStats.correct++;
+    fb.classList.add('bg-emerald-50', 'text-emerald-800');
+    fb.innerHTML = `<strong>Exact match!</strong> ${exp}`;
+    addXP(8);
+  } else {
+    fb.classList.add('bg-rose-50', 'text-rose-800');
+    fb.innerHTML = `<strong>Expected:</strong> "${expected}". ${exp}`;
+    saveState();
+  }
+}
+
+function completeLesson(id) {
+  if (!state.completedLessons.includes(id)) {
+    state.completedLessons.push(id);
+    addXP(40, 'Lesson complete!');
+  } else {
+    addXP(10, 'Lesson reviewed!');
+  }
+  activeLessonId = null;
+  renderCurrentView();
+}
+
+/* =========================================================================
+   11. VIEW: VOCABULARY BANK (~400 WORDS)
+   ========================================================================= */
+let vocabFilter = { q: '', level: 'ALL', theme: 'ALL' };
+
+function renderVocabBank(el) {
+  const all = getAllVocab();
+  const filtered = all.filter(w => {
+    const matchQ = !vocabFilter.q || w.fr.toLowerCase().includes(vocabFilter.q) || w.en.toLowerCase().includes(vocabFilter.q);
+    const matchL = vocabFilter.level === 'ALL' || w.level === vocabFilter.level;
+    const matchT = vocabFilter.theme === 'ALL' || w.theme === vocabFilter.theme;
+    return matchQ && matchL && matchT;
+  });
+
+  el.innerHTML = `
+    <div class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Vocabulary Bank</h2>
+          <p class="text-sm text-slate-500">${filtered.length} of ${all.length} distinct French words shown (A1 → B2).</p>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 grid sm:grid-cols-3 gap-3">
+        <input type="text" placeholder="Search French or English..." value="${vocabFilter.q}" oninput="vocabFilter.q=this.value.toLowerCase(); renderCurrentView();" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        <select onchange="vocabFilter.level=this.value; renderCurrentView();" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="ALL">All CEFR Levels</option>
+          ${LEVELS.map(l => `<option value="${l}" ${vocabFilter.level===l?'selected':''}>${l}</option>`).join('')}
+        </select>
+        <select onchange="vocabFilter.theme=this.value; renderCurrentView();" class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+          <option value="ALL">All Themes</option>
+          ${THEMES.map(t => `<option value="${t}" ${vocabFilter.theme===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+
+      <!-- Word Cards Grid -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        ${filtered.slice(0, 60).map(w => {
+          const s = state.srs[w.id]?.status || 'new';
+          const badge = s === 'mastered' ? 'bg-emerald-100 text-emerald-700' : s === 'learning' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600';
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col justify-between gap-3 hover:border-indigo-200 transition">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${w.level}</span>
+                    <span class="text-[11px] font-medium text-slate-500 truncate max-w-[120px]">${w.theme}</span>
+                  </div>
+                  <button onclick="speakFrench('${w.fr.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-100 text-slate-700 hover:text-indigo-700" title="Listen">
+                    <i data-lucide="volume-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="font-extrabold text-slate-900 text-lg leading-tight">${w.fr}</div>
+                <div class="text-sm font-semibold text-indigo-600 mt-0.5">${w.en}</div>
+                <div class="text-[11px] text-slate-400 mt-1">${w.pos} · ${w.genderPlural} · /${w.pron}/</div>
+                <div class="mt-2.5 p-2.5 rounded-xl bg-slate-50 text-xs space-y-0.5">
+                  <div class="font-medium text-slate-800">${w.exFr}</div>
+                  <div class="text-slate-500">${w.exEn}</div>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${badge}">${s}</span>
+                <button onclick="markWordMastered('${w.id}')" class="text-xs font-semibold text-indigo-600 hover:underline">
+                  ${s === 'mastered' ? 'Mastered ✓' : 'Mark Learned'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      ${filtered.length > 60 ? `<p class="text-center text-xs text-slate-500 py-2">Showing first 60 matches for instant speed. Use search or filters to narrow down.</p>` : ''}
+    </div>
+  `;
+}
+
+function markWordMastered(id) {
+  state.srs[id] = { status: 'mastered', interval: 14, ease: 2.5, reps: 3, nextReview: Date.now() + 14 * 86400000 };
+  addXP(5, 'Word marked mastered');
+  renderCurrentView();
+}
+
+/* =========================================================================
+   12. VIEW: GRAMMAR & CONJUGATION
+   ========================================================================= */
+function renderGrammar(el) {
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Grammar & Conjugation</h2>
+        <p class="text-sm text-slate-500 mt-1">Clear English explanations with practical conjugation tables.</p>
+      </div>
+      <div class="space-y-4">
+        ${GRAMMAR_TOPICS.map(g => `
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-900 text-lg">${g.title}</h3>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${g.level}</span>
+            </div>
+            <p class="text-sm text-slate-600">${g.summary}</p>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+                  <tr>${g.table.headers.map(h => `<th class="px-4 py-2.5 font-bold">${h}</th>`).join('')}</tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${g.table.rows.map(row => `<tr>${row.map((cell, ci) => `<td class="px-4 py-2.5 ${ci===0?'font-semibold text-slate-700':'text-slate-900'}">${cell}</td>`).join('')}</tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div class="text-xs bg-amber-50 border border-amber-200/60 text-amber-900 p-3 rounded-xl">
+              <strong>Tip:</strong> ${g.tip}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   13. VIEW: LISTENING & DICTATION
+   ========================================================================= */
+const LISTENING_ITEMS = [
+  { fr: 'Je voudrais réserver une table pour deux personnes.', en: 'I would like to book a table for two people.', level: 'A2' },
+  { fr: 'Le train a vingt minutes de retard.', en: 'The train is twenty minutes late.', level: 'A2' },
+  { fr: 'Il faut que nous trouvions un compromis.', en: 'We need to find a compromise.', level: 'B1' },
+  { fr: 'Bonjour, où est la gare s’il vous plaît ?', en: 'Hello, where is the train station please?', level: 'A1' },
+  { fr: 'Malgré la pluie, nous avons passé un bon moment.', en: 'Despite the rain, we had a good time.', level: 'B1' }
+];
+let listenIdx = 0;
+
+function renderListening(el) {
+  const item = LISTENING_ITEMS[listenIdx % LISTENING_ITEMS.length];
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Listening & Dictation</h2>
+        <p class="text-sm text-slate-500 mt-1">Listen in French using your browser's speech engine, then type what you hear.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">${item.level}</span>
+          <span class="text-xs text-slate-500">Item ${(listenIdx % LISTENING_ITEMS.length) + 1} / ${LISTENING_ITEMS.length}</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="playListeningItem(0.75)" class="px-4 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm hover:bg-indigo-100 flex items-center gap-2">
+            <i data-lucide="turtle" class="w-4 h-4"></i> Slow (0.75x)
+          </button>
+          <button onclick="playListeningItem(1.0)" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 flex items-center gap-2 shadow-sm">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> Play (1.0x)
+          </button>
+          <button onclick="playListeningItem(1.15)" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 flex items-center gap-2">
+            <i data-lucide="zap" class="w-4 h-4"></i> Natural (1.15x)
+          </button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-semibold text-slate-600">Type what you heard (Dictation):</label>
+          <input id="dictation-input" type="text" placeholder="Type the French sentence here..." class="w-full px-4 py-3 rounded-2xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+        </div>
+
+        <div id="dictation-result" class="hidden p-4 rounded-2xl text-sm space-y-1"></div>
+
+        <div class="flex gap-3">
+          <button onclick="checkDictation()" class="flex-1 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">Check Answer</button>
+          <button onclick="listenIdx++; renderCurrentView();" class="px-5 py-3 rounded-2xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200">Next</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function playListeningItem(rate) {
+  const item = LISTENING_ITEMS[listenIdx % LISTENING_ITEMS.length];
+  state.listeningCount++;
+  saveState();
+  speakFrench(item.fr, rate);
+}
+
+function checkDictation() {
+  const item = LISTENING_ITEMS[listenIdx % LISTENING_ITEMS.length];
+  const user = document.getElementById('dictation-input').value.trim();
+  const norm = s => s.toLowerCase().replace(/[.,?!’']/g, ' ').replace(/\s+/g, ' ').trim();
+  const res = document.getElementById('dictation-result');
+  res.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'bg-rose-50', 'text-rose-900');
+  if (norm(user) === norm(item.fr)) {
+    res.classList.add('bg-emerald-50', 'text-emerald-900');
+    res.innerHTML = `<strong>Exact match!</strong><br><em>${item.fr}</em><br><span class="text-xs opacity-80">${item.en}</span>`;
+    addXP(15, 'Perfect dictation!');
+  } else {
+    res.classList.add('bg-rose-50', 'text-rose-900');
+    res.innerHTML = `<strong>Close! Compare:</strong><br>Expected: <strong>${item.fr}</strong><br>English: <em>${item.en}</em>`;
+  }
+}
+
+/* =========================================================================
+   14. VIEW: SPEAKING & PRONUNCIATION
+   ========================================================================= */
+const SPEAK_PHRASES = [
+  'Bonjour, comment allez-vous aujourd’hui ?',
+  'Je suis très content de parler français.',
+  'Tu veux boire du thé ou du café ?',
+  'Nous devons respecter le délai.'
+];
+let speakIdx = 0;
+
+function renderSpeaking(el) {
+  const supported = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window;
+  const target = SPEAK_PHRASES[speakIdx % SPEAK_PHRASES.length];
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Speaking & Pronunciation</h2>
+        <p class="text-sm text-slate-500 mt-1">Repeat the sentence aloud and compare with the browser transcript.</p>
+      </div>
+
+      ${!supported ? `
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+          <strong>Honest Browser Notice:</strong> SpeechRecognition is not supported in this browser (try Chrome or Edge for live microphone comparison). You can still listen and practice shadowing out loud.
+        </div>
+      ` : `
+        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-800 text-xs">
+          <strong>Limitation Note:</strong> Browser speech recognition checks word recognition, not exact phonetic accent scoring.
+        </div>
+      `}
+
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5 text-center">
+        <div class="text-2xl font-extrabold text-slate-900">${target}</div>
+        <div class="flex justify-center gap-3">
+          <button onclick="speakFrench('${target.replace(/'/g, "\\'")}')" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm hover:bg-slate-200 flex items-center gap-2">
+            <i data-lucide="volume-2" class="w-4 h-4"></i> Hear It
+          </button>
+          <button onclick="startSpeechCheck('${target.replace(/'/g, "\\'")}')" ${!supported?'disabled':''} class="px-5 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm hover:bg-rose-700 disabled:opacity-40 flex items-center gap-2 shadow-sm">
+            <i data-lucide="mic" class="w-4 h-4"></i> Speak Now
+          </button>
+        </div>
+        <div id="speak-feedback" class="text-sm text-slate-600 bg-slate-50 rounded-2xl p-4 hidden"></div>
+        <button onclick="speakIdx++; renderCurrentView();" class="text-xs font-bold text-indigo-600 hover:underline">Next Phrase →</button>
+      </div>
+
+      <!-- Tricky French Sounds -->
+      <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="font-bold text-slate-900 text-sm">Tricky French Sounds Drill</h3>
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          ${[
+            { title: 'u vs ou', ex: 'tu / tout · rue / roue', tip: 'For "u", round your lips tightly while saying "ee".' },
+            { title: 'Nasals (an/in/on)', ex: 'vent / vin / vont', tip: 'Let air flow gently through your nose; avoid pronouncing the final n.' },
+            { title: 'French R', ex: 'Paris · travailler · froid', tip: 'A soft friction at the back of the throat, not rolled at the tip.' }
+          ].map(s => `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="font-bold text-slate-900">${s.title}</div>
+              <div class="text-indigo-600 font-semibold my-1">${s.ex}</div>
+              <div class="text-slate-500">${s.tip}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function startSpeechCheck(target) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const rec = new SR();
+  rec.lang = 'fr-FR';
+  rec.interimResults = false;
+  const fb = document.getElementById('speak-feedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML = 'Listening... speak clearly in French.';
+  rec.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    state.speakingCount++;
+    addXP(10, 'Speaking practice');
+    fb.innerHTML = `<strong>You said:</strong> "${transcript}"<br><span class="text-xs text-slate-500">Target: "${target}"</span>`;
+  };
+  rec.onerror = () => { fb.innerHTML = 'Could not capture audio. Please check microphone permissions.'; };
+  rec.start();
+}
+
+/* =========================================================================
+   15. VIEW: CONVERSATION PRACTICE
+   ========================================================================= */
+let activeDialogue = null;
+let diagStep = 0;
+
+function renderConversation(el) {
+  if (!activeDialogue) {
+    el.innerHTML = `
+      <div class="space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Guided Conversation Practice</h2>
+          <p class="text-sm text-slate-500 mt-1">Interactive everyday scenarios with instant English feedback.</p>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          ${DIALOGUES.map(d => `
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center"><i data-lucide="${d.icon}" class="w-5 h-5"></i></div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${d.level}</span>
+                </div>
+                <h3 class="font-bold text-slate-900">${d.title}</h3>
+                <p class="text-xs text-slate-500 mt-1">${d.desc}</p>
+              </div>
+              <button onclick="activeDialogue='${d.id}'; diagStep=0; renderCurrentView();" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">Start Dialogue</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="bg-slate-900 text-slate-100 rounded-2xl p-5 text-xs space-y-1.5">
+          <div class="font-bold text-emerald-400">Free-form AI Chat Integration Point</div>
+          <p class="text-slate-300">For security, private API keys are never exposed in frontend HTML. To enable open-ended AI tutoring later, connect a backend endpoint (e.g. <code>POST /api/french-chat</code>) that forwards the learner's level, message, and correction prompt to an LLM API.</p>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  const d = DIALOGUES.find(x => x.id === activeDialogue);
+  const step = d.steps[diagStep];
+  if (!step) {
+    el.innerHTML = `
+      <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-4">
+        <div class="text-3xl">🎉</div>
+        <h3 class="text-xl font-extrabold text-slate-900">Scenario Complete!</h3>
+        <p class="text-sm text-slate-600">You finished "${d.title}".</p>
+        <button onclick="addXP(20,'Dialogue complete'); activeDialogue=null; renderCurrentView();" class="px-6 py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm">Finish & Return</button>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="space-y-5">
+      <button onclick="activeDialogue=null; renderCurrentView();" class="text-sm font-semibold text-slate-600 hover:text-indigo-600 flex items-center gap-1"><i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Scenarios</button>
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-5 h-5"></i></div>
+          <div class="bg-slate-100 rounded-2xl p-4 flex-1">
+            <div class="font-bold text-slate-900 text-sm">${step.npc}</div>
+            <div class="text-xs text-slate-500 mt-1">${step.npcEn}</div>
+            <button onclick="speakFrench('${step.npc.replace(/'/g, "\\'")}')" class="mt-2 text-xs font-bold text-indigo-600 flex items-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Listen</button>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-slate-500 uppercase">Choose your reply:</div>
+          ${step.choices.map((c, ci) => `
+            <button onclick="selectDialogueChoice(${c.ok}, '${c.fb.replace(/'/g, "\\'")}')" class="w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition">
+              <div class="font-bold text-slate-900 text-sm">${c.fr}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${c.en}</div>
+            </button>
+          `).join('')}
+        </div>
+        <div id="diag-fb" class="hidden p-4 rounded-2xl text-sm"></div>
+      </div>
+    </div>
+  `;
+}
+
+function selectDialogueChoice(ok, fbText) {
+  const fb = document.getElementById('diag-fb');
+  fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'bg-rose-50', 'text-rose-800');
+  if (ok) {
+    fb.classList.add('bg-emerald-50', 'text-emerald-800');
+    fb.innerHTML = `<strong>Great reply!</strong> ${fbText} <button onclick="diagStep++; renderCurrentView();" class="ml-3 underline font-bold">Continue →</button>`;
+  } else {
+    fb.classList.add('bg-rose-50', 'text-rose-800');
+    fb.innerHTML = `<strong>Tip:</strong> ${fbText}`;
+  }
+}
+
+/* =========================================================================
+   16. VIEW: SPACED REPETITION (SRS FLASHCARDS)
+   ========================================================================= */
+let srsFlipped = false;
+
+function renderSRS(el) {
+  const vocab = getAllVocab();
+  const due = vocab.filter(w => {
+    const s = state.srs[w.id];
+    return !s || !s.nextReview || s.nextReview <= Date.now();
+  });
+  const card = due[0];
+
+  if (!card) {
+    el.innerHTML = `
+      <div class="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-3">
+        <div class="text-3xl">✨</div>
+        <h2 class="text-xl font-extrabold text-slate-900">All caught up!</h2>
+        <p class="text-sm text-slate-500">You have no words due for review right now.</p>
+      </div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="space-y-6 max-w-xl mx-auto">
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-extrabold text-slate-900">Spaced Repetition</h2>
+        <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">${due.length} due</span>
+      </div>
+
+      <div onclick="srsFlipped=!srsFlipped; renderCurrentView();" class="cursor-pointer bg-white rounded-3xl p-8 border-2 border-slate-200 hover:border-indigo-300 shadow-sm min-h-[260px] flex flex-col items-center justify-center text-center transition">
+        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 mb-3">${card.level} · ${card.theme}</span>
+        <div class="text-3xl font-extrabold text-slate-900">${card.fr}</div>
+        <div class="text-xs text-slate-400 mt-1">/${card.pron}/</div>
+        <button onclick="event.stopPropagation(); speakFrench('${card.fr.replace(/'/g, "\\'")}')" class="mt-3 p-2 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100"><i data-lucide="volume-2" class="w-5 h-5"></i></button>
+        ${srsFlipped ? `
+          <div class="mt-6 pt-5 border-t border-slate-100 w-full space-y-1 fade-in">
+            <div class="text-xl font-bold text-emerald-700">${card.en}</div>
+            <div class="text-xs text-slate-700 mt-2">${card.exFr}</div>
+            <div class="text-xs text-slate-500">${card.exEn}</div>
+          </div>
+        ` : `<div class="mt-6 text-xs text-slate-400 font-medium">Tap card to reveal translation</div>`}
+      </div>
+
+      ${srsFlipped ? `
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="rateSRS('${card.id}', 1)" class="py-3 rounded-2xl bg-rose-100 text-rose-800 font-bold text-xs hover:bg-rose-200">Again</button>
+          <button onclick="rateSRS('${card.id}', 2)" class="py-3 rounded-2xl bg-amber-100 text-amber-800 font-bold text-xs hover:bg-amber-200">Hard</button>
+          <button onclick="rateSRS('${card.id}', 3)" class="py-3 rounded-2xl bg-indigo-100 text-indigo-800 font-bold text-xs hover:bg-indigo-200">Good</button>
+          <button onclick="rateSRS('${card.id}', 4)" class="py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-bold text-xs hover:bg-emerald-200">Easy</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function rateSRS(id, quality) {
+  const cur = state.srs[id] || { interval: 1, ease: 2.5, reps: 0 };
+  if (quality === 1) {
+    cur.interval = 0.01; cur.reps = 0; cur.status = 'learning';
+  } else if (quality === 2) {
+    cur.interval = Math.max(1, Math.round(cur.interval * 1.2)); cur.status = 'learning';
+  } else if (quality === 3) {
+    cur.interval = Math.max(2, Math.round(cur.interval * cur.ease)); cur.reps++; cur.status = cur.reps >= 2 ? 'mastered' : 'learning';
+  } else {
+    cur.interval = Math.max(5, Math.round(cur.interval * cur.ease * 1.3)); cur.reps++; cur.status = 'mastered';
+  }
+  cur.nextReview = Date.now() + cur.interval * 86400000;
+  state.srs[id] = cur;
+  srsFlipped = false;
+  addXP(quality >= 3 ? 6 : 2);
+  renderCurrentView();
+}
+
+/* =========================================================================
+   17. VIEW: STATISTICS & CEFR ASSESSMENT
+   ========================================================================= */
+function renderStats(el) {
+  const vocab = getAllVocab();
+  const srsVals = Object.values(state.srs);
+  const mastered = srsVals.filter(v => v.status === 'mastered').length;
+  const acc = state.quizStats.answered ? Math.round((state.quizStats.correct / state.quizStats.answered) * 100) : 0;
+
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Statistics & CEFR Check</h2>
+        <p class="text-sm text-slate-500 mt-1">Level estimates are updated by real assessment scores, not just completed lessons.</p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-xs text-slate-500">Total XP</div><div class="text-2xl font-extrabold">${state.xp}</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-xs text-slate-500">Accuracy</div><div class="text-2xl font-extrabold text-emerald-600">${acc}%</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-xs text-slate-500">Words Mastered</div><div class="text-2xl font-extrabold">${mastered}/${vocab.length}</div></div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200"><div class="text-xs text-slate-500">Listening / Speak</div><div class="text-2xl font-extrabold">${state.listeningCount} / ${state.speakingCount}</div></div>
+      </div>
+
+      <!-- CEFR Placement Quiz -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 text-lg">CEFR Level Assessment (A1 → B2)</h3>
+          <span class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-bold">Current: ${state.estimatedLevel}</span>
+        </div>
+        <div id="assessment-box" class="space-y-3">
+          ${ASSESSMENT_QUESTIONS.map((q, i) => `
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+              <div class="text-xs font-bold text-indigo-600 mb-1">${q.level}</div>
+              <div class="text-sm font-semibold text-slate-900 mb-2">${q.q}</div>
+              <div class="grid sm:grid-cols-2 gap-2">
+                ${q.options.map((opt, oi) => `
+                  <label class="flex items-center gap-2 text-xs bg-white p-2 rounded-lg border border-slate-200 cursor-pointer">
+                    <input type="radio" name="assess_${i}" value="${oi}" /> <span>${opt}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <button onclick="gradeAssessment()" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">Grade Assessment & Update Level</button>
+      </div>
+    </div>
+  `;
+}
+
+function gradeAssessment() {
+  let score = 0;
+  ASSESSMENT_QUESTIONS.forEach((q, i) => {
+    const checked = document.querySelector(`input[name="assess_${i}"]:checked`);
+    if (checked && Number(checked.value) === q.answer) score++;
+  });
+  let level = 'A1';
+  if (score >= 7) level = 'B2';
+  else if (score >= 5) level = 'B1';
+  else if (score >= 3) level = 'A2';
+  state.estimatedLevel = level;
+  state.assessmentHistory.push({ date: new Date().toISOString().slice(0, 10), score, level });
+  addXP(25, `Assessment scored ${score}/${ASSESSMENT_QUESTIONS.length}`);
+  renderCurrentView();
+}
+
+/* =========================================================================
+   18. VIEW: CMS & SETTINGS
+   ========================================================================= */
+function renderCMS(el) {
+  el.innerHTML = `
+    <div class="space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Content Manager & Settings</h2>
+        <p class="text-sm text-slate-500 mt-1">Add your own French words, configure audio speed, and back up your progress.</p>
+      </div>
+
+      <!-- Add Custom Word -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900">Add Custom Vocabulary Word</h3>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="cms-fr" placeholder="French word (e.g. le bonheur)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="cms-en" placeholder="English translation (e.g. happiness)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="cms-exfr" placeholder="Example sentence in French" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <input id="cms-exen" placeholder="English translation of example" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <select id="cms-level" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            ${LEVELS.map(l => `<option>${l}</option>`).join('')}
+          </select>
+          <select id="cms-theme" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+            ${THEMES.map(t => `<option>${t}</option>`).join('')}
+          </select>
+        </div>
+        <button onclick="addCustomWord()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">Save Custom Word</button>
+      </div>
+
+      <!-- Audio & Backup Settings -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="font-bold text-slate-900">Audio & Data Backup</h3>
+        <div class="flex items-center justify-between text-sm">
+          <span>Default Speech Speed (${state.settings.ttsRate}x)</span>
+          <input type="range" min="0.7" max="1.2" step="0.05" value="${state.settings.ttsRate}" oninput="state.settings.ttsRate=Number(this.value); saveState(); renderCurrentView();" />
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button onclick="exportBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">Export JSON Backup</button>
+          <button onclick="showModal('Reset Progress', 'This will clear all local XP, streaks, completed lessons, and custom words.', ()=>{ localStorage.removeItem(STORAGE_KEY); state=loadState(); navigate('dashboard'); }, 'Reset All')" class="px-4 py-2.5 rounded-xl bg-rose-100 text-rose-700 font-bold text-sm hover:bg-rose-200">Reset Progress</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function addCustomWord() {
+  const fr = document.getElementById('cms-fr').value.trim();
+  const en = document.getElementById('cms-en').value.trim();
+  if (!fr || !en) { showToast('Please enter both French and English.', 'error'); return; }
+  state.customVocab.push({
+    fr, en, pos: 'custom', genderPlural: '—', pron: '—',
+    exFr: document.getElementById('cms-exfr').value.trim() || fr,
+    exEn: document.getElementById('cms-exen').value.trim() || en,
+    level: document.getElementById('cms-level').value,
+    theme: document.getElementById('cms-theme').value
+  });
+  addXP(10, 'Custom word added');
+  renderCurrentView();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'atelier_francais_backup.json';
+  a.click();
+  showToast('Backup downloaded!', 'success');
+}
+
+/* =========================================================================
+   19. INITIALIZE APP
+   ========================================================================= */
+window.addEventListener('DOMContentLoaded', () => {
+  updateHeaderBadges();
+  renderNav();
+  renderCurrentView();
+});
+</script>
+</body>
+</html>
